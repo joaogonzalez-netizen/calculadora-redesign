@@ -1,5 +1,6 @@
 import type { AnuncioMaster, CalculoState, Canal, CorKit, KitAnuncio, TipoVariacao, VarianteResumo } from '../types';
 import { calcular } from './calc';
+import { getHistorico, saveHistoricoArr } from './storage';
 import { precoProdutoNumero, type Produto } from './produtosMock';
 import fotoEstrela from '../assets/gerador-produto-mock.jpg';
 
@@ -109,4 +110,38 @@ export function calcularVariantes(state: CalculoState): VarianteCalculada[] {
       };
     }),
   );
+}
+
+const HIST_MASTER_SEEDED_KEY = 'stlseller_history_master_seeded';
+
+// Exemplo pronto no Histórico: um cálculo master (2 kits × 3 cores) para mostrar a linha
+// expansível sem precisar copiar um anúncio. Semeia uma vez só, mesmo em quem já tinha histórico.
+export function seedHistoricoMasterExemplo(nowMs: number): void {
+  if (localStorage.getItem(HIST_MASTER_SEEDED_KEY)) return;
+  localStorage.setItem(HIST_MASTER_SEEDED_KEY, '1');
+  const master = anuncioExemploShopee();
+  const PESO_G = 42;
+  const PRECO_KG = 75;
+  const variantes: VarianteResumo[] = master.kits.flatMap((kit) =>
+    kit.cores.map((cor, i) => {
+      const custo = kit.pecas * (PESO_G * PRECO_KG / 1000 + 1.1) + kit.extras + 1.2 + i * 0.15;
+      const preco = cor.precoAnuncio || kit.precoAnuncio;
+      const lucro = preco * (1 - 0.2) - 4 - custo;
+      return { kit: kit.nome, cor: cor.nome, hex: cor.hex, custo, preco, lucro, margem: (lucro / preco) * 100 };
+    }),
+  );
+  const media = (f: (v: VarianteResumo) => number) => variantes.reduce((s, v) => s + f(v), 0) / variantes.length;
+  const precoMin = Math.min(...variantes.map((v) => v.preco));
+  const hist = getHistorico();
+  hist.unshift({
+    id: nowMs - 3600000, nome: master.titulo, marketplace: 'Shopee',
+    custoUnit: media((v) => v.custo), precoConsumidor: precoMin, precoVarejo: precoMin / 2,
+    lucroBruto: precoMin - media((v) => v.custo), lucroLiquido: media((v) => v.lucro), margem: media((v) => v.margem),
+    potMensal: precoMin * 420, taxaFalha: 2, custoKwh: 0.22, peso: PESO_G,
+    filamentoItems: [{ id: 'seed_master_pla', nome: 'STLFlix PLA', cor: 'Dourado', precoKg: PRECO_KG, pesoG: PESO_G }],
+    tempoH: 2.2, qtd: 1, imposto: 0, modoPrec: 'preco', margemDesejada: 40, precoVenda: precoMin,
+    stlLink: '', concorrenteLink: '', anuncioLink: master.link, comPromo: false, descontoPromo: 10,
+    anuncioMaster: master, variantes,
+  });
+  saveHistoricoArr(hist);
 }

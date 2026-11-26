@@ -28,6 +28,7 @@ import { CalculadoraProvider } from './context/CalculadoraContext';
 import { I18nProvider, useI18n } from './context/I18nContext';
 import { MOSTRAR_CONFIGURACOES, MOSTRAR_FEIRAS, MOSTRAR_MENUS_PRINCIPAIS } from './lib/versoes';
 import { seedHistoricoExemplo, getHistorico } from './lib/storage';
+import { seedHistoricoMasterExemplo } from './lib/anuncioMaster';
 import { PARAM_ABRIR, type RascunhoShopee } from './lib/rascunhosShopee';
 import { rascunhoDoProduto } from './lib/copiarAnuncio';
 import { getOnboardingManual, marcarOnboardingManual, marcarOnboardingConcluido, onboardingConcluido } from './lib/onboarding';
@@ -62,6 +63,7 @@ function AppShell() {
 
   useEffect(() => {
     seedHistoricoExemplo(Date.now());
+    seedHistoricoMasterExemplo(Date.now());
     setHistCount(getHistorico().length);
   }, []);
 
