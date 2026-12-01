@@ -165,7 +165,7 @@ button.fe-list-item{background:none;border:none;border-bottom:1px solid var(--bo
 .fe-feira-card .fe-metrics{grid-template-columns:repeat(2,1fr);}
 .fe-metrics b{display:block;font-family:var(--font-h);font-size:17px;}
 .fe-metrics span{font-size:11.5px;color:var(--text-3);}
-.fe-overlay{position:fixed;inset:0;background:rgba(14,18,16,.42);z-index:60;display:flex;justify-content:flex-end;animation:fe-fade .15s ease;}
+.fe-overlay{position:fixed;inset:0;background:rgba(14,18,16,.42);-webkit-backdrop-filter:blur(3.06px);backdrop-filter:blur(3.06px);z-index:60;display:flex;justify-content:flex-end;animation:fe-fade .15s ease;}
 .fe-drawer{background:var(--surface);width:min(480px,100vw);height:100%;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.12);animation:fe-slide .2s ease;}
 .fe-drawer.fe-wide{width:min(620px,100vw);}
 .fe-drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 14px;border-bottom:1px solid var(--border);}
