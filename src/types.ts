@@ -241,8 +241,6 @@ export interface CalculoState {
 
   adsAtivo: boolean;
 
-  // Anúncio da extensão (null = cálculo comum, sem kits)
-  anuncioMaster: AnuncioMaster | null;
 }
 
 export interface CalculoResultado {

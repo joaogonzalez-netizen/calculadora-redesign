@@ -1,5 +1,4 @@
-import type { AnuncioMaster, CalculoState, Canal, CorKit, KitAnuncio, TipoVariacao, VarianteResumo } from '../types';
-import { calcular } from './calc';
+import type { AnuncioMaster, Canal, CorKit, KitAnuncio, TipoVariacao, VarianteResumo } from '../types';
 import { getHistorico, saveHistoricoArr } from './storage';
 import { precoProdutoNumero, type Produto } from './produtosMock';
 import fotoEstrela from '../assets/gerador-produto-mock.jpg';
@@ -67,49 +66,6 @@ export function anuncioDoProduto(p: Produto): AnuncioMaster {
     vendidos: p.vendidos,
     kits: [{ id: novoId('kit'), nome: 'Padrão', pecas: 1, extras: 0, precoAnuncio: precoKit, vendidos: p.vendidos, cores }],
   };
-}
-
-export interface VarianteCalculada extends VarianteResumo {
-  kitId: string;
-  corId: string;
-}
-
-// Cada kit × cor vira um cálculo derivado do master: peso e tempo multiplicados pelas
-// peças do kit, filamento na cor escolhida, extras do kit somados e preço do anúncio.
-export function calcularVariantes(state: CalculoState): VarianteCalculada[] {
-  const master = state.anuncioMaster;
-  if (!master) return [];
-  const tempoMin = state.horasImpressao * 60 + state.minutosImpressao;
-  const tipo = tipoDe(master);
-  // Só cores = um kit só; só kits = uma cor só (a "cor" é o próprio kit).
-  const kits = tipo === 'cores' ? master.kits.slice(0, 1) : master.kits;
-  return kits.flatMap((kit) =>
-    (tipo === 'kits' ? kit.cores.slice(0, 1) : kit.cores).map((cor) => {
-      const pecas = Math.max(1, kit.pecas || 1);
-      const totalMin = tempoMin * pecas;
-      const preco = cor.precoAnuncio || kit.precoAnuncio;
-      const r = calcular({
-        ...state,
-        filamentoItems: state.filamentoItems.map((f) => ({
-          ...f,
-          pesoG: (f.pesoG || 0) * pecas,
-          cor: cor.nome || f.cor,
-          precoKg: cor.precoKg > 0 ? cor.precoKg : f.precoKg,
-        })),
-        horasImpressao: Math.floor(totalMin / 60),
-        minutosImpressao: totalMin % 60,
-        accItems: [...state.accItems, { id: 'kit_extra', nome: 'Extras do kit', valor: kit.extras || 0, categoria: 'Outro' }],
-        modoPrec: 'preco',
-        precoVenda: preco,
-        comPromo: false,
-      });
-      return {
-        kitId: kit.id, corId: cor.id,
-        kit: kit.nome, cor: cor.nome, hex: cor.hex,
-        custo: r.custoUnit, preco, lucro: r.lucroLiquido, margem: r.margem,
-      };
-    }),
-  );
 }
 
 const HIST_MASTER_SEEDED_KEY = 'stlseller_history_master_seeded';

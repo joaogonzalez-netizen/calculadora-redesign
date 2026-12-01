@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useCalculadora } from '../context/CalculadoraContext';
 import { useI18n } from '../context/I18nContext';
 import MoedaTopoCard from '../components/MoedaTopoCard';
-import AnuncioMasterCard from '../components/AnuncioMasterCard';
 import ModeloCard from '../components/ModeloCard';
 import ImpressaoCard from '../components/ImpressaoCard';
 import PrecificacaoCard from '../components/PrecificacaoCard';
@@ -93,7 +92,6 @@ export default function CalculadoraView({ onSaved, onVoltarCatalogo }: { onSaved
       <div className={lateral ? 'calc-lateral-grid' : undefined}>
       <div className={lateral ? 'calc-lateral-form' : undefined}>
       <MoedaTopoCard />
-      <AnuncioMasterCard />
       <ModeloCard />
       <ImpressaoCard />
       <PrecificacaoCard />

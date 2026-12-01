@@ -1,12 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { AccItem, AnuncioMaster, CalculoResultado, CalculoState, FilamentoItem, HistoricoEntry } from '../types';
+import type { AccItem, CalculoResultado, CalculoState, FilamentoItem, HistoricoEntry } from '../types';
 import { calcular, precoParaLojaEfetivo, validar, type ValidacaoFaltando } from '../lib/calc';
 import { getHistorico, saveHistoricoArr } from '../lib/storage';
 import { veioDoCatalogo } from '../lib/origemCalculadora';
 import { useLibrarias } from './LibrariasContext';
 import { useI18n } from './I18nContext';
 import { impostoDasPrefs } from '../lib/versoes';
-import { calcularVariantes } from '../lib/anuncioMaster';
 
 let filCounter = 0;
 let accCounter = 0;
@@ -43,7 +42,6 @@ function estadoInicial(): CalculoState {
     tiktokFrete: 0, tiktokNovoVendedor: false,
     accItems: [novoAccItem('Caixa de papelão', 1.20, 'Embalagem')],
     adsAtivo: false,
-    anuncioMaster: null,
   };
 }
 
@@ -58,7 +56,6 @@ interface Ctx {
   resetCalculadora: () => void;
   salvarHistorico: () => void;
   restaurarHistorico: (h: HistoricoEntry) => void;
-  importarAnuncio: (m: AnuncioMaster) => void;
 }
 
 const CalculadoraCtx = createContext<Ctx | null>(null);
@@ -146,49 +143,19 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
     setErrorIds(new Set());
   };
 
-  // Chegada de um anúncio (cópia por link/extensão ou cadastro manual). Na cópia, preenche
-  // só o que o anúncio não traz (tempo, peso e preço/kg) e só quando estiver em branco;
-  // no cadastro manual, não inventa nenhum valor.
-  const importarAnuncio = (m: AnuncioMaster) => {
-    setState((prev) => {
-      const copiado = !!m.link;
-      const semTempo = prev.horasImpressao === 0 && prev.minutosImpressao === 0;
-      const base = prev.filamentoItems[0] ?? novoFilamentoItem();
-      const filamentoBase = { ...base, nome: base.nome || 'PLA', pesoG: base.pesoG || 40, precoKg: base.precoKg || 85 };
-      return {
-        ...prev,
-        nomePeca: m.titulo || prev.nomePeca,
-        canalAtivo: m.canal,
-        anuncioLink: m.link || prev.anuncioLink,
-        modoPrec: 'preco',
-        precoVenda: m.kits[0]?.precoAnuncio || prev.precoVenda,
-        ...(copiado ? {
-          horasImpressao: semTempo ? 2 : prev.horasImpressao,
-          minutosImpressao: semTempo ? 10 : prev.minutosImpressao,
-          filamentoItems: [filamentoBase, ...prev.filamentoItems.slice(1)],
-        } : {}),
-        anuncioMaster: m,
-      };
-    });
-    setErrorIds(new Set());
-  };
-
   const salvarHistorico = () => {
     if (!resultado) return;
     const hist = getHistorico();
-    const variantes = calcularVariantes(state).map(({ kitId: _k, corId: _c, ...v }) => v);
-    const temMaster = !!state.anuncioMaster && variantes.length > 0;
     const entry: HistoricoEntry = {
       id: Date.now(),
       nome: state.nomePeca,
       marketplace: state.canalAtivo,
       custoUnit: resultado.custoUnit,
-      // Master: a linha do histórico resume o anúncio (menor preço, margem média).
-      precoConsumidor: temMaster ? Math.min(...variantes.map((v) => v.preco)) : resultado.precoConsumidor,
+      precoConsumidor: resultado.precoConsumidor,
       precoVarejo: resultado.precoVarejo,
       lucroBruto: resultado.lucroBruto,
-      lucroLiquido: temMaster ? variantes.reduce((s, v) => s + v.lucro, 0) / variantes.length : resultado.lucroLiquido,
-      margem: temMaster ? variantes.reduce((s, v) => s + v.margem, 0) / variantes.length : resultado.margem,
+      lucroLiquido: resultado.lucroLiquido,
+      margem: resultado.margem,
       potMensal: resultado.potMensal,
       taxaFalha: state.taxaFalha,
       custoKwh: state.custoKwh,
@@ -210,7 +177,6 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
       ...(state.canalAtivo === 'Venda direta' && state.revendaAtiva
         ? { precoParaLoja: precoParaLojaEfetivo(state, resultado), precoVendaLoja: state.precoVendaLoja } : {}),
       ...(veioDoCatalogo() ? { origemCatalogo: true } : {}),
-      ...(temMaster ? { anuncioMaster: JSON.parse(JSON.stringify(state.anuncioMaster)), variantes } : {}),
     };
     // Gap conhecido e documentado (PRD seção 9): reabrir + editar + salvar de novo
     // cria item duplicado, não atualiza o existente. Não corrigir sem validar com o time.
@@ -247,12 +213,11 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
       anuncioLink: h.anuncioLink || '',
       horasImpressao: horas,
       minutosImpressao: minutos,
-      anuncioMaster: h.anuncioMaster ? JSON.parse(JSON.stringify(h.anuncioMaster)) : null,
     }));
     setErrorIds(new Set());
   };
 
-  const value: Ctx = { state, set, patch, resultado, faltando, errorIds, calcularClick, resetCalculadora, salvarHistorico, restaurarHistorico, importarAnuncio };
+  const value: Ctx = { state, set, patch, resultado, faltando, errorIds, calcularClick, resetCalculadora, salvarHistorico, restaurarHistorico };
   return <CalculadoraCtx.Provider value={value}>{children}</CalculadoraCtx.Provider>;
 }
 
