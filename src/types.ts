@@ -2,7 +2,7 @@
 
 export type Canal = 'Venda direta' | 'Mercado Livre' | 'Mercado Livre Argentina' | 'Mercado Livre México' | 'Shopee' | 'Etsy' | 'TikTok Shop';
 export type ModoPrec = 'preco' | 'margem';
-export type Moeda = 'BRL' | 'USD' | 'EUR' | 'ARS' | 'MXN';
+export type Moeda = 'BRL' | 'USD' | 'EUR' | 'ARS' | 'MXN' | 'GBP' | 'AUD';
 export type CustoCategoria = 'Embalagem' | 'Mão de obra' | 'Acabamento' | 'Outro' | 'Outras';
 export type PgtoId = 'debito' | 'credito' | 'pix' | 'custom';
 export type MlTipo = 'classico' | 'premium';

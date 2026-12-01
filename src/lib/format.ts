@@ -26,6 +26,8 @@ export function fmtMoeda(v: number, moeda: Moeda): string {
   if (moeda === 'EUR') return '€ ' + num;
   if (moeda === 'ARS') return 'AR$ ' + num;
   if (moeda === 'MXN') return 'MX$ ' + num;
+  if (moeda === 'GBP') return '£ ' + num;
+  if (moeda === 'AUD') return 'A$ ' + num;
   return 'R$ ' + num;
 }
 
@@ -34,5 +36,7 @@ export function moedaSimbolo(moeda: Moeda): string {
   if (moeda === 'EUR') return '€';
   if (moeda === 'ARS') return 'AR$';
   if (moeda === 'MXN') return 'MX$';
+  if (moeda === 'GBP') return '£';
+  if (moeda === 'AUD') return 'A$';
   return 'R$';
 }

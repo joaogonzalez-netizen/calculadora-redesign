@@ -8,6 +8,8 @@ const OPTS: { m: Moeda; label: string }[] = [
   { m: 'EUR', label: '€' },
   { m: 'ARS', label: 'AR$' },
   { m: 'MXN', label: 'MX$' },
+  { m: 'GBP', label: '£' },
+  { m: 'AUD', label: 'A$' },
 ];
 
 export default function MoedaTopoCard() {
