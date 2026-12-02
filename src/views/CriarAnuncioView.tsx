@@ -44,7 +44,7 @@ export default function CriarAnuncioView({ onIrParaConfiguracoes, rascunhoId, ra
   const [rascunho] = useState(() => getRascunhoShopee(rascunhoId) ?? rascunhoInicial ?? null);
   const [publicarAberto, setPublicarAberto] = useState(false);
   // Anúncio copiado pela extensão: só segue com o aceite do termo registrado no log.
-  const doExtensao = !!rascunho && rascunho.origem !== 'produto';
+  const doExtensao = !!rascunho && rascunho.origem !== 'produto' && rascunho.origem !== 'drop';
   const [aceite, setAceite] = useState<AceiteCopia | null>(() => getAceiteCopia(rascunho?.aceiteId));
   // Anúncio da extensão: abre na Revisar cópia (o termo só é pedido ao copiar como está). Só vai pro Gerador depois de "Gerar anúncio com IA".
   const [modo, setModo] = useState(() => (doExtensao ? (rascunho?.modo === 'ia' ? 'ia' : 'copia') : modoDoRascunho(rascunho)));
@@ -115,8 +115,8 @@ export default function CriarAnuncioView({ onIrParaConfiguracoes, rascunhoId, ra
         <div className="ger-rascunho-banner">
           <Icon name="download" size={16} />
           <div>
-            <b>{t('gerador.reescreverBannerTitulo')}</b>
-            <span>{t('gerador.reescreverBannerDesc')}</span>
+            <b>{t(rascunho.origem === 'drop' ? 'gerador.dropBannerTitulo' : 'gerador.reescreverBannerTitulo')}</b>
+            <span>{t(rascunho.origem === 'drop' ? 'gerador.dropBannerDesc' : 'gerador.reescreverBannerDesc')}</span>
           </div>
         </div>
       )}

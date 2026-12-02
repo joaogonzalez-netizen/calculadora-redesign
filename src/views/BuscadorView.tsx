@@ -9,6 +9,8 @@ import { useI18n } from '../context/I18nContext';
 import Icon from '../components/Icon';
 import InfoDot from '../components/InfoDot';
 import Paginacao from '../components/buscador/Paginacao';
+import FinderDrop, { DropFlagsPanel } from '../components/buscador/FinderDrop';
+import { abaTemDrop, lerFlagsDrop, type FlagsDrop, type ModeloDrop } from '../lib/finderDrop';
 import { PAGINA_TAM, limitarPagina } from '../lib/paginacao';
 import { MARKETPLACES_BUSCA, SEM_CATEGORIA, categoriaFinder, categoriaNativa, contarCategorias, type MarketplaceBusca } from '../lib/finderCategorias';
 
@@ -48,6 +50,8 @@ function intercalarMarketplaces(lista: ProdutoBusca[]): ProdutoBusca[] {
 
 interface Props {
   onFavoritar: () => void;
+  /** Drop STLFLIX: abre o gerador de anúncios com o modelo escolhido. */
+  onCriarAnuncioDrop: (modelo: ModeloDrop) => void;
 }
 
 /** Tela "Buscador de Produtos" (Product Finder). Grid de produtos 3D em alta
@@ -56,8 +60,9 @@ interface Props {
  * cabeçalho (preço, material, ordenação, tabs de marketplace) são só visuais,
  * exceto a idade do anúncio, que filtra de verdade
  * nesta versão, igual combinado no escopo da feature. */
-export default function BuscadorView({ onFavoritar }: Props) {
+export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props) {
   const { t } = useI18n();
+  const [flagsDrop, setFlagsDrop] = useState<FlagsDrop>(lerFlagsDrop);
   const [busca, setBusca] = useState(() => lerUrl().busca);
   const [favoritos, setFavoritos] = useState<string[]>(() => readJson(BUSCADOR_FAVORITOS_KEY, []));
   const [somenteFavoritos, setSomenteFavoritos] = useState(false);
@@ -258,6 +263,8 @@ export default function BuscadorView({ onFavoritar }: Props) {
       {aba === 'personalizaveis' && <VitrineIntro marca="ai" />}
       {aba === 'drops' && <VitrineIntro marca="flix" />}
 
+      {abaTemDrop(aba) && <div className="busc-drop-flags-row"><DropFlagsPanel flags={flagsDrop} onChange={setFlagsDrop} /></div>}
+
       <div className="busc-filters-row">
         <div className="cl-search busc-search">
           <Icon name="search" size={15} />
@@ -323,7 +330,12 @@ export default function BuscadorView({ onFavoritar }: Props) {
       )}
 
       {!vitrine && (
-        <>
+        <div className={'busc-com-drop' + (flagsDrop.posicao === 'B' && abaTemDrop(aba) ? ' lateral' : '')}>
+        {abaTemDrop(aba) && flagsDrop.posicao === 'B' && (
+          <aside className="busc-drop-aside"><FinderDrop flags={flagsDrop} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} /></aside>
+        )}
+        <div className="busc-com-drop-lista">
+        {abaTemDrop(aba) && flagsDrop.posicao !== 'B' && <FinderDrop flags={flagsDrop} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} />}
       <div className="busc-var-nota"><Icon name="info" size={14} />{t(VARIANTES.find((v) => v.key === variante)!.chaveNota)}</div>
 
       {mostrarChips ? (
@@ -340,7 +352,7 @@ export default function BuscadorView({ onFavoritar }: Props) {
       <div className="busc-secao-head" ref={topoLista}>
         <div>
           <h3>{t('buscador.subindoAgora')}</h3>
-          <p className="hint">{t('buscador.produtosEmAlta')}</p>
+          <p className="hint">{t('buscador.produtosEmAlta').replace('{n}', produtos.length.toLocaleString())}</p>
         </div>
         <span className="busc-ver-todos">{t('buscador.verTodos')}</span>
       </div>
@@ -380,7 +392,8 @@ export default function BuscadorView({ onFavoritar }: Props) {
         total={produtos.length}
         onMudar={setPagina}
       />}
-        </>
+        </div>
+        </div>
       )}
 
       {reportando && (

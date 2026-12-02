@@ -27,6 +27,8 @@ export const IDIOMAS_DISPONIVEIS: { id: Idioma; label: string; bandeira: string 
   { id: 'es', label: 'Español', bandeira: '🇪🇸' },
 ];
 
+import { DROP_EN, DROP_ES, DROP_PT } from './finderDropI18n';
+
 type Dicionario = Record<string, string>;
 
 const pt: Dicionario = {
@@ -1860,6 +1862,7 @@ const pt: Dicionario = {
   'marketing.logo.previaNomeVazio': 'Sua marca',
   'marketing.logo.previaAviso': 'A prévia muda conforme você responde. As opções finais são criadas pela IA.',
   'marketing.logo.gerarNovamente': 'Gerar novas versões',
+  ...DROP_PT,
 };
 
 const en: Dicionario = {
@@ -3689,6 +3692,7 @@ const en: Dicionario = {
   'marketing.logo.previaNomeVazio': 'Your brand',
   'marketing.logo.previaAviso': 'The preview changes as you answer. Final options are created by AI.',
   'marketing.logo.gerarNovamente': 'Generate new versions',
+  ...DROP_EN,
 };
 
 const es: Dicionario = {
@@ -5498,6 +5502,7 @@ const es: Dicionario = {
   'marketing.logo.previaNomeVazio': 'Tu marca',
   'marketing.logo.previaAviso': 'La vista previa cambia según respondés. Las opciones finales las crea la IA.',
   'marketing.logo.gerarNovamente': 'Generar nuevas versiones',
+  ...DROP_ES,
 };
 
 export const DICIONARIOS: Record<Idioma, Dicionario> = { pt, en, es };
