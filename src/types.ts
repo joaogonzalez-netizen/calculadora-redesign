@@ -59,6 +59,30 @@ export interface Preferencias {
   moedaEn?: Moeda; // só versão EN, ausente = USD
 }
 
+export type ParcelasCredito = 1;
+export type GrupoLinha = 'marketplace' | 'direta' | 'outro';
+export type ModoComparativo = 'margem' | 'preco';
+
+/** Custo e resultado de vender a peça em um canal/forma de pagamento (comparativo do wizard). */
+export interface LinhaComparativo {
+  id: string;
+  grupo: GrupoLinha;
+  /** Chave i18n do rótulo; ausente nos "outros" (usam `nome`). */
+  labelKey?: string;
+  nome?: string;
+  parcelas?: ParcelasCredito;
+  canal?: Canal;
+  preco: number;
+  comissaoPct: number;
+  /** Toda taxa do comparativo é estimada; no Mercado Livre depende da categoria. */
+  taxaEstimada?: boolean;
+  fixos: number;
+  imposto: number;
+  custo: number;
+  lucro: number;
+  margem: number;
+}
+
 export interface HistoricoEntry {
   id: number; // Date.now()
   // Guardados para que copiar o cálculo para outro canal mantenha os extras e o preço do kWh.
@@ -92,6 +116,10 @@ export interface HistoricoEntry {
   precoVendaLoja?: number;
   // Cálculo cadastrado pelo catálogo de Venda direta (só estes entram no catálogo).
   origemCatalogo?: boolean;
+  // Salvos pelo wizard: custo e margem em todos os canais no momento do salvamento.
+  canais?: LinhaComparativo[];
+  canaisModo?: ModoComparativo;
+  canaisMoeda?: Moeda;
   // formato antigo, mantido só pra leitura de exemplos semeados
   custoFilamento?: number;
 }

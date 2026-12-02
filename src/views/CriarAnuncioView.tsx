@@ -1,3 +1,4 @@
+import { lerAnuncioDaCalculadora, marketplaceDoCanal } from '../lib/anuncioDaCalculadora';
 import { useState } from 'react';
 import { useI18n } from '../context/I18nContext';
 import { GERADOR_MARKETPLACES_VISIVEIS } from '../lib/versoes';
@@ -70,7 +71,12 @@ export default function CriarAnuncioView({ onIrParaConfiguracoes, rascunhoId, ra
     setPublicarAberto(true);
   }
   const [imagens, setImagens] = useState<string[]>(() => rascunho?.imagens.slice(0, 5) ?? []);
-  const [marketplace, setMarketplace] = useState(() => GERADOR_MARKETPLACES_VISIVEIS[idioma][0]);
+  const daCalculadora = useState(() => (rascunho ? null : lerAnuncioDaCalculadora()))[0];
+  const [marketplace, setMarketplace] = useState(() => {
+    const visiveis = GERADOR_MARKETPLACES_VISIVEIS[idioma];
+    const doCanal = daCalculadora ? marketplaceDoCanal(daCalculadora.canal) : null;
+    return doCanal && visiveis.includes(doCanal) ? doCanal : visiveis[0];
+  });
   const [plano, setPlano] = useState('premium');
   const [dimensoes, setDimensoes] = useState<DimensoesProduto | undefined>();
 
@@ -111,6 +117,15 @@ export default function CriarAnuncioView({ onIrParaConfiguracoes, rascunhoId, ra
   return (
     <div>
       {doExtensao && rascunho && <RascunhoCopiaHeader rascunho={rascunho} aceite={aceite} />}
+      {daCalculadora && (
+        <div className="ger-rascunho-banner" role="status">
+          <Icon name="calculadora" size={16} />
+          <div>
+            <b>{t('wiz.anuncioDaCalcTitulo').replace('{nome}', daCalculadora.nome)}</b>
+            <span>{t('wiz.anuncioDaCalcDesc')}</span>
+          </div>
+        </div>
+      )}
       {rascunho && !doExtensao && (
         <div className="ger-rascunho-banner">
           <Icon name="download" size={16} />
@@ -130,7 +145,7 @@ export default function CriarAnuncioView({ onIrParaConfiguracoes, rascunhoId, ra
       </div>
 
       {passoAtual === 'info' ? (
-        <InformacoesStep inicial={rascunho ? infoDoRascunho(rascunho) : undefined} onVoltar={voltar} onContinuar={(dims) => { setDimensoes(dims); marcarVisitadoEIr('info', 'textos'); }} />
+        <InformacoesStep inicial={rascunho ? infoDoRascunho(rascunho) : daCalculadora ? { nome: daCalculadora.nome } : undefined} onVoltar={voltar} onContinuar={(dims) => { setDimensoes(dims); marcarVisitadoEIr('info', 'textos'); }} />
       ) : passoAtual === 'textos' ? (
         <TextosStep marketplace={marketplace} onVoltar={voltar} onContinuar={() => marcarVisitadoEIr('textos', 'imagens')} />
       ) : passoAtual === 'imagens' ? (
