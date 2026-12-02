@@ -24,7 +24,7 @@ export interface RascunhoShopee {
   modo?: ModoCopia;
   // De onde veio: a extensão do Chrome (padrão) ou "Duplicar → Reescrever com o
   // Seller" na lista de Produtos (rascunho só em memória, não vai pra Meus anúncios).
-  origem?: 'extensao' | 'produto';
+  origem?: 'extensao' | 'produto' | 'drop';
   // Aceite do termo de responsabilidade no log (termoCopia.ts). Rascunhos da
   // extensão sem ele foram copiados antes do termo e pedem o aceite ao abrir.
   aceiteId?: string;
