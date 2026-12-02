@@ -1,3 +1,4 @@
+import ComparativoTabela from '../wizard/ComparativoTabela';
 import { useEffect, useState } from 'react';
 import type { HistoricoEntry } from '../../types';
 import { brl } from '../../lib/format';
@@ -65,7 +66,7 @@ export default function HistDrawer({ entry, onClose, onChange, onAbrirNaCalculad
   return (
     <>
       <div className="drawer-overlay" onClick={onClose} />
-      <div className="drawer" style={{ width: 360 }}>
+      <div className="drawer" style={{ width: entry.canais?.length ? 760 : 360, maxWidth: '100vw' }}>
         <h4 style={{ marginBottom: 16 }}>{t('calc.editarCalculo')}</h4>
 
         <div className="field" style={{ marginBottom: 18 }}>
@@ -90,6 +91,16 @@ export default function HistDrawer({ entry, onClose, onChange, onAbrirNaCalculad
           <div><b style={{ color: 'var(--text-1)' }}>{t('calc.linkAnuncioPublicado')}:</b> {entry.anuncioLink ? <a href={entry.anuncioLink} target="_blank" rel="noreferrer" style={{ color: 'var(--primary-dark)' }}>{entry.anuncioLink}</a> : '-'}</div>
           <div><b style={{ color: 'var(--text-1)' }}>{t('calc.salvoEm')}:</b> {new Date(entry.id).toLocaleString('pt-BR')}</div>
         </div>
+
+        {entry.canais && entry.canais.length > 0 && (
+          <>
+            <div className="divider-label">{t('wiz.histCanaisTitulo')}</div>
+            <div style={{ margin: '10px 0 20px' }}>
+              <ComparativoTabela linhas={entry.canais} moeda={entry.canaisMoeda ?? 'BRL'} />
+              <p className="hint">{t(entry.canaisModo === 'preco' ? 'wiz.modoPrecoDesc' : 'wiz.modoMargemDesc').replace('{m}', String(entry.margemDesejada))}</p>
+            </div>
+          </>
+        )}
 
         <div className="divider-label">{t('calc.acoes')}</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
