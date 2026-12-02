@@ -28,6 +28,7 @@ import { CalculadoraProvider } from './context/CalculadoraContext';
 import { I18nProvider, useI18n } from './context/I18nContext';
 import { MOSTRAR_CONFIGURACOES, MOSTRAR_FEIRAS, MOSTRAR_MENUS_PRINCIPAIS } from './lib/versoes';
 import { seedHistoricoExemplo, getHistorico } from './lib/storage';
+import { limparAnuncioDaCalculadora } from './lib/anuncioDaCalculadora';
 import { PARAM_ABRIR, type RascunhoShopee } from './lib/rascunhosShopee';
 import { rascunhoDoProduto } from './lib/copiarAnuncio';
 import { getOnboardingManual, marcarOnboardingManual, marcarOnboardingConcluido, onboardingConcluido } from './lib/onboarding';
@@ -52,7 +53,7 @@ function AppShell() {
   const novaConversa = () => setAssistenteKey((k) => k + 1);
   const navegar = (v: View) => {
     if (v === 'assistente') novaConversa();
-    if (v === 'gerador-criar') { setRascunhoId(null); setRascunhoInicial(null); }
+    if (v === 'gerador-criar') { setRascunhoId(null); setRascunhoInicial(null); limparAnuncioDaCalculadora(); }
     setView(v);
   };
   const aoMudarConversa = useCallback((ativa: boolean) => setConversaAtiva(ativa), []);
@@ -159,7 +160,7 @@ function AppShell() {
               onReescreverAnuncio={(p) => { setRascunhoId(null); setRascunhoInicial(rascunhoDoProduto(p)); setView('gerador-criar'); }}
             />
           )}
-          {view === 'calculadora' && <CalculadoraView onSaved={aoSalvarCalculo} onVoltarCatalogo={() => setView('feiras-catalogo')} />}
+          {view === 'calculadora' && <CalculadoraView onSaved={aoSalvarCalculo} onGerarAnuncio={() => { setRascunhoId(null); setRascunhoInicial(null); setView('gerador-criar'); }} onVoltarCatalogo={() => setView('feiras-catalogo')} />}
           {view === 'historico' && <HistoricoView onChange={refreshHistCount} onAbrirNaCalculadora={() => setView('calculadora')} />}
           {view === 'preferencias' && <PreferenciasView />}
           {view === 'configuracoes' && <ConfiguracoesView onChange={refreshOnboarding} onIrParaMeusAnuncios={() => setView('gerador-meus')} />}
