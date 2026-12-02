@@ -9,6 +9,7 @@ import CanalCard from '../components/CanalCard';
 import CustosExtrasCard from '../components/CustosExtrasCard';
 import AdsCard from '../components/AdsCard';
 import ResumoCard from '../components/ResumoCard';
+import CalculadoraWizard from '../components/wizard/CalculadoraWizard';
 import { limparOrigemCatalogo, marcarOrigemCatalogo, veioDoCatalogo } from '../lib/origemCalculadora';
 
 // Layout de coluna única, igual ao da tela de produção (captura de 14/10/2026):
@@ -19,13 +20,13 @@ import { limparOrigemCatalogo, marcarOrigemCatalogo, veioDoCatalogo } from '../l
 // TEMPORÁRIO: alterna entre o layout de coluna única e o de totalizadores na
 // lateral, enquanto as duas versões são avaliadas. Remover o botão e a versão
 // descartada quando houver decisão.
-type LayoutCalc = 'coluna' | 'lateral';
+type LayoutCalc = 'coluna' | 'lateral' | 'wizard';
 const LAYOUT_KEY = 'calc.layoutTemp';
 function layoutInicial(): LayoutCalc {
-  try { return localStorage.getItem(LAYOUT_KEY) === 'lateral' ? 'lateral' : 'coluna'; } catch { return 'coluna'; }
+  try { const v = localStorage.getItem(LAYOUT_KEY); return v === 'lateral' || v === 'wizard' ? v : 'coluna'; } catch { return 'coluna'; }
 }
 
-export default function CalculadoraView({ onSaved, onVoltarCatalogo }: { onSaved: () => void; onVoltarCatalogo?: () => void }) {
+export default function CalculadoraView({ onSaved, onVoltarCatalogo, onGerarAnuncio }: { onSaved: () => void; onVoltarCatalogo?: () => void; onGerarAnuncio?: () => void }) {
   const { faltando, calcularClick, salvarHistorico } = useCalculadora();
   const { t } = useI18n();
   const [layout, setLayout] = useState<LayoutCalc>(layoutInicial);
@@ -70,8 +71,9 @@ export default function CalculadoraView({ onSaved, onVoltarCatalogo }: { onSaved
       <div className="cluster-modo-row">
         <span className="hint">{t('calc.layoutLabel')}</span>
         <div className="cluster-modo-toggle painel-modo-toggle">
-          <button type="button" className={lateral ? '' : 'active'} onClick={() => mudarLayout('coluna')}>{t('calc.layoutColuna')}</button>
+          <button type="button" className={layout === 'coluna' ? 'active' : ''} onClick={() => mudarLayout('coluna')}>{t('calc.layoutColuna')}</button>
           <button type="button" className={lateral ? 'active' : ''} onClick={() => mudarLayout('lateral')}>{t('calc.layoutLateral')}</button>
+          <button type="button" className={layout === 'wizard' ? 'active' : ''} onClick={() => mudarLayout('wizard')}>{t('wiz.layoutWizard')}</button>
         </div>
       </div>
       <div className="hero">
@@ -89,6 +91,8 @@ export default function CalculadoraView({ onSaved, onVoltarCatalogo }: { onSaved
         </div>
       )}
 
+      {layout === 'wizard' && <CalculadoraWizard onSaved={onSaved} onGerarAnuncio={onGerarAnuncio} />}
+      {layout !== 'wizard' && (<>
       <div className={lateral ? 'calc-lateral-grid' : undefined}>
       <div className={lateral ? 'calc-lateral-form' : undefined}>
       <MoedaTopoCard />
@@ -112,6 +116,7 @@ export default function CalculadoraView({ onSaved, onVoltarCatalogo }: { onSaved
       </div>
 
       {!lateral && <ResumoCard onSalvar={handleSalvar} />}
+      </>)}
     </div>
   );
 }
