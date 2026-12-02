@@ -54,7 +54,7 @@ interface Ctx {
   errorIds: Set<string>;
   calcularClick: () => void;
   resetCalculadora: () => void;
-  salvarHistorico: () => void;
+  salvarHistorico: (extra?: Partial<HistoricoEntry>) => number | null;
   restaurarHistorico: (h: HistoricoEntry) => void;
 }
 
@@ -143,8 +143,8 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
     setErrorIds(new Set());
   };
 
-  const salvarHistorico = () => {
-    if (!resultado) return;
+  const salvarHistorico = (extra?: Partial<HistoricoEntry>): number | null => {
+    if (!resultado) return null;
     const hist = getHistorico();
     const entry: HistoricoEntry = {
       id: Date.now(),
@@ -177,11 +177,13 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
       ...(state.canalAtivo === 'Venda direta' && state.revendaAtiva
         ? { precoParaLoja: precoParaLojaEfetivo(state, resultado), precoVendaLoja: state.precoVendaLoja } : {}),
       ...(veioDoCatalogo() ? { origemCatalogo: true } : {}),
+      ...extra,
     };
     // Gap conhecido e documentado (PRD seção 9): reabrir + editar + salvar de novo
     // cria item duplicado, não atualiza o existente. Não corrigir sem validar com o time.
     hist.unshift(entry);
     saveHistoricoArr(hist);
+    return entry.id;
   };
 
   const restaurarHistorico = (h: HistoricoEntry) => {
