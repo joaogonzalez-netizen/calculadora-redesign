@@ -37,6 +37,20 @@ export default function ClienteDrawer() {
   const pedidos = db.pedidos.filter((p) => p.clienteId === ex?.id);
   const feira = db.feiras.find((x) => x.id === ex?.feiraId);
 
+  // Telefone e e-mail repetidos não bloqueiam o cadastro: avisam quem já tem o dado e pedem
+  // um segundo clique para confirmar ("mesmo assim"). Mudar telefone ou e-mail refaz o aviso.
+  const apenasDigitos = (v: string) => v.replace(/\D/g, '');
+  const telDigitos = apenasDigitos(f.telefone);
+  const emailNorm = f.email.trim().toLowerCase();
+  const outrosClientes = db.clientes.filter((c) => c.id !== ex?.id);
+  const donosTel = telDigitos.length >= 10
+    ? outrosClientes.filter((c) => apenasDigitos(c.telefone) === telDigitos || apenasDigitos(c.telefoneAlt ?? '') === telDigitos) : [];
+  const donosEmail = emailNorm ? outrosClientes.filter((c) => c.email.trim().toLowerCase() === emailNorm) : [];
+  const nomes = (l: { nome: string }[]) => l.map((c) => c.nome).join(', ');
+  const duplicado = donosTel.length > 0 || donosEmail.length > 0;
+  const assinaturaDup = `${telDigitos}|${emailNorm}`;
+  const [confirmadoDup, setConfirmadoDup] = useState('');
+
   function salvar() {
     const falta: { id: string; label: string }[] = [];
     if (!f.nome.trim()) falta.push({ id: 'nome', label: t('feiras.cliente.nome') });
@@ -47,6 +61,7 @@ export default function ClienteDrawer() {
     // Linhas totalmente em branco são descartadas; as com dados precisam de nome.
     const preenchidos = outros.filter((o) => o.nome.trim() || o.telefone.trim() || o.obs.trim());
     if (preenchidos.some((o) => !o.nome.trim())) return setErro(t('feiras.cliente.erroOutroNome'));
+    if (duplicado && confirmadoDup !== assinaturaDup) { setConfirmadoDup(assinaturaDup); setErro(''); return; }
     setErro('');
     const id = s.salvarCliente({ id: ex?.id, ...f, nome: f.nome.trim(), outrosContatos: preenchidos.map((o) => ({ ...o, nome: o.nome.trim(), obs: o.obs.trim() })) });
     avisar(t('feiras.cliente.salvo'));
@@ -57,8 +72,17 @@ export default function ClienteDrawer() {
     <Drawer aberto largo titulo={ex ? ex.nome : t('feiras.cliente.novo')} subtitulo={ex ? [ex.empresa, feira && t('feiras.cliente.conheceuEm', { nome: feira.nome })].filter(Boolean).join(' · ') : undefined} onClose={fechar}
       rodape={<>
         {ex && <button className="fe-btn fe-btn-danger" onClick={() => { if (confirm(t('feiras.cliente.confirmarExcluir', { nome: ex.nome }))) { s.excluirCliente(ex.id); fechar(); } }}><Icon name="trash" size={16} /></button>}
-        <button className="fe-btn fe-btn-primary fe-grow" onClick={salvar}>{ex ? t('feiras.cliente.salvarAlt') : t('feiras.cliente.cadastrar')}</button></>}>
+        <button className="fe-btn fe-btn-primary fe-grow" onClick={salvar}>{duplicado && confirmadoDup === assinaturaDup
+          ? (ex ? t('feiras.cliente.salvarMesmoAssim') : t('feiras.cliente.cadastrarMesmoAssim'))
+          : (ex ? t('feiras.cliente.salvarAlt') : t('feiras.cliente.cadastrar'))}</button></>}>
       {erro && <div className="fe-notice" role="alert">{erro}</div>}
+      {duplicado && (
+        <div className="fe-notice" role="alert">
+          {donosTel.length > 0 && <div>{t('feiras.cliente.dupTel', { nomes: nomes(donosTel) })}</div>}
+          {donosEmail.length > 0 && <div>{t('feiras.cliente.dupEmail', { nomes: nomes(donosEmail) })}</div>}
+          <div>{t('feiras.cliente.dupAviso')}</div>
+        </div>
+      )}
       <Secao titulo={t('feiras.secao.dados')}>
       {ex?.telefone && <div><a className="fe-btn fe-btn-wa" href={waLink(ex.telefone)} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={16} /> {t('feiras.comum.whatsappNome', { nome: ex.telefone })}</a></div>}
       <div className="fe-form-grid">

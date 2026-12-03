@@ -58,15 +58,32 @@ export function usePersistedState<T>(key: string, fallback: T) {
 }
 
 export const DEFAULT_IMPRESSORAS: Impressora[] = [
-  { nome: 'Bambu Lab A1 mini', kwh: 0.10 },
-  { nome: 'Bambu Lab A1', kwh: 0.22 },
-  { nome: 'Bambu Lab P1S', kwh: 0.20 },
-  { nome: 'Bambu Lab X1-Carbon', kwh: 0.20 },
-  { nome: 'Bambu Lab H2D', kwh: 0.28 },
-  { nome: 'Creality K1', kwh: 0.20 },
-  { nome: 'Creality K1 Max', kwh: 0.25 },
-  { nome: 'Prusa MK4S', kwh: 0.24 },
-  { nome: 'Prusa MINI+', kwh: 0.16 },
+  { nome: 'AnkerMake M5', kwh: 0.11 },
+  { nome: 'Anycubic Kobra 2 Plus', kwh: 0.15 },
+  { nome: 'Anycubic Kobra 2 Pro', kwh: 0.13 },
+  { nome: 'Anycubic Kobra 3 Combo', kwh: 0.18 },
+  { nome: 'Anycubic Kobra 3 Max Combo', kwh: 0.16 },
+  // Kobra X e A2L: consumo estimado (sem medição publicada) a partir da Kobra 3 Combo e da A1.
+  { nome: 'Anycubic Kobra X', kwh: 0.18 },
+  { nome: 'Bambu Lab A1', kwh: 0.11 },
+  { nome: 'Bambu Lab A1 mini', kwh: 0.09 },
+  { nome: 'Bambu Lab A2L', kwh: 0.14 },
+  { nome: 'Bambu Lab H2D', kwh: 0.20 },
+  { nome: 'Bambu Lab P1S', kwh: 0.15 },
+  { nome: 'Bambu Lab X1 Carbon', kwh: 0.18 },
+  { nome: 'Bambu Lab X1E', kwh: 0.20 },
+  { nome: 'Creality CR-M4', kwh: 0.20 },
+  { nome: 'Creality Ender-3 S1 Pro', kwh: 0.13 },
+  { nome: 'Creality Ender-3 V3 KE', kwh: 0.12 },
+  { nome: 'Creality Hi', kwh: 0.15 },
+  { nome: 'Creality K1', kwh: 0.16 },
+  { nome: 'Creality K1 Max', kwh: 0.20 },
+  { nome: 'Original Prusa MK4S', kwh: 0.08 },
+  { nome: 'Original Prusa MINI+', kwh: 0.06 },
+  { nome: 'Original Prusa XL (5 cabeças)', kwh: 0.18 },
+  { nome: 'QIDI X-Max 3', kwh: 0.25 },
+  { nome: 'QIDI X-Plus 3', kwh: 0.21 },
+  { nome: 'Snapmaker U1', kwh: 0.35 },
 ];
 
 export const DEFAULT_FILAMENTOS: Filamento[] = [
