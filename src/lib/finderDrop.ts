@@ -20,22 +20,14 @@ export interface FlagsDrop {
   temIa: boolean;
 }
 
-export const FLAGS_DROP_PADRAO: FlagsDrop = { posicao: 'C', acao: 'painel', acesso: 'degustacao', temFlix: false, temIa: false };
+export const FLAGS_DROP_PADRAO: FlagsDrop = { posicao: 'B', acao: 'painel', acesso: 'produto', temFlix: false, temIa: false };
 export const FLAGS_DROP_KEY = 'stlseller_finder_drop_flags_v3';
 
-const POSICOES: PosicaoDrop[] = ['A', 'A2', 'B', 'C'];
-const ACOES: AcaoDrop[] = ['botoes', 'painel'];
-const ACESSOS: AcessoDrop[] = ['degustacao', 'produto'];
 
+/** Posição (faixa lateral) e acesso (página de produto) são fixos; só o acesso simulado do seller varia. */
 export function lerFlagsDrop(): FlagsDrop {
   const salvo = readJson<Partial<FlagsDrop>>(FLAGS_DROP_KEY, {});
-  return {
-    posicao: POSICOES.includes(salvo.posicao as PosicaoDrop) ? (salvo.posicao as PosicaoDrop) : FLAGS_DROP_PADRAO.posicao,
-    acao: ACOES.includes(salvo.acao as AcaoDrop) ? (salvo.acao as AcaoDrop) : FLAGS_DROP_PADRAO.acao,
-    acesso: ACESSOS.includes(salvo.acesso as AcessoDrop) ? (salvo.acesso as AcessoDrop) : FLAGS_DROP_PADRAO.acesso,
-    temFlix: salvo.temFlix === true,
-    temIa: salvo.temIa === true,
-  };
+  return { ...FLAGS_DROP_PADRAO, temFlix: salvo.temFlix === true, temIa: salvo.temIa === true };
 }
 
 export function salvarFlagsDrop(f: FlagsDrop) {
