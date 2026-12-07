@@ -1,3 +1,4 @@
+import type { ModeloDrop } from './finderDrop';
 import { precoProdutoNumero, type Produto } from './produtosMock';
 import type { RascunhoShopee } from './rascunhosShopee';
 import fotoProduto from '../assets/gerador-produto-mock.jpg';
@@ -35,5 +36,23 @@ export function rascunhoDoProduto(produto: Produto): RascunhoShopee {
     criadoEm: Date.now(),
     modo: 'ia',
     origem: 'produto',
+  };
+}
+
+/** Drop STLFLIX → My Ads: abre o Gerador já com o modelo escolhido (título e preço médio do marketplace). */
+export function rascunhoDoModeloDrop(modelo: ModeloDrop): RascunhoShopee {
+  return {
+    id: 'drop-' + modelo.id,
+    titulo: modelo.nome,
+    descricao: modelo.nome,
+    preco: modelo.preco.valor ?? 0,
+    estoque: 0,
+    categoria: '',
+    atributos: [],
+    imagens: [],
+    origemUrl: '',
+    criadoEm: Date.now(),
+    modo: 'ia',
+    origem: 'drop',
   };
 }

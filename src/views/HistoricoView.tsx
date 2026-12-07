@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import type { Canal, HistoricoEntry } from '../types';
 import { brl } from '../lib/format';
-import { getHistorico } from '../lib/storage';
+import { getHistorico, saveHistoricoArr, readJson, writeJson, PRODUTO_VINCULOS_KEY, type ProdutoVinculos } from '../lib/storage';
+import type { Produto } from '../lib/produtosMock';
+import VincularAnuncioModal from '../components/historico/VincularAnuncioModal';
 import { CANAIS } from '../lib/canal';
 import { useCalculadora } from '../context/CalculadoraContext';
 import { useI18n } from '../context/I18nContext';
@@ -46,6 +48,46 @@ export default function HistoricoView({ onChange, onAbrirNaCalculadora }: { onCh
   const [busca, setBusca] = useState('');
   const [ordem, setOrdem] = useState<OrdemKey>('id_desc');
   const [selected, setSelected] = useState<HistoricoEntry | null>(null);
+  // Cálculo que está escolhendo o anúncio do Seller para vincular.
+  const [vinculando, setVinculando] = useState<HistoricoEntry | null>(null);
+
+  // Vincular grava nos dois lados: o cálculo guarda o anúncio e o anúncio passa a usar o
+  // custo do cálculo (mesmo vínculo da tela Anúncios marketplace).
+  function vincularAnuncio(h: HistoricoEntry, produto: Produto) {
+    saveHistoricoArr(getHistorico().map((x) => {
+      if (x.id === h.id) return { ...x, anuncioProdutoId: produto.id, anuncioProdutoNome: produto.nome };
+      // O cálculo que antes alimentava esse anúncio perde o selo de vínculo.
+      if (x.anuncioProdutoId !== produto.id) return x;
+      const { anuncioProdutoId: _id, anuncioProdutoNome: _nome, ...resto } = x;
+      return resto;
+    }));
+    const vinculos = readJson<ProdutoVinculos>(PRODUTO_VINCULOS_KEY, {});
+    writeJson(PRODUTO_VINCULOS_KEY, { ...vinculos, [produto.id]: { tipo: 'calculo', calculoId: h.id } });
+    setVinculando(null);
+    reload();
+  }
+  function desvincularAnuncio(h: HistoricoEntry) {
+    saveHistoricoArr(getHistorico().map((x) => {
+      if (x.id !== h.id) return x;
+      const { anuncioProdutoId: _id, anuncioProdutoNome: _nome, ...resto } = x;
+      return resto;
+    }));
+    const vinculos = readJson<ProdutoVinculos>(PRODUTO_VINCULOS_KEY, {});
+    if (h.anuncioProdutoId && vinculos[h.anuncioProdutoId]?.calculoId === h.id) {
+      const { [h.anuncioProdutoId]: _removido, ...resto } = vinculos;
+      writeJson(PRODUTO_VINCULOS_KEY, resto);
+    }
+    reload();
+  }
+  // Cálculos master (anúncio com kits e cores) abrem uma sublinha com cada variação.
+  const [expandidos, setExpandidos] = useState<Set<number>>(new Set());
+  function alternarExpandido(id: number) {
+    setExpandidos((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
 
   // Marcadores (até MAX_POR_CALCULO por cálculo), única forma de organizar o Histórico.
   const [marcadores, setMarcadores] = useState<Marcador[]>([]);
@@ -224,8 +266,17 @@ export default function HistoricoView({ onChange, onAbrirNaCalculadora }: { onCh
               </thead>
               <tbody>
                 {histFiltrado.map((h) => (
-                  <tr key={h.id} style={{ borderTop: '1px solid var(--border)' }}>
+                  <Fragment key={h.id}>
+                  <tr style={{ borderTop: '1px solid var(--border)' }}>
                     <td style={{ padding: 10 }}>
+                      {h.variantes?.length ? (
+                        <button
+                          type="button" className="hist-master-toggle"
+                          aria-expanded={expandidos.has(h.id)}
+                          title={t(expandidos.has(h.id) ? 'calc.anuncioEsconderKits' : 'calc.anuncioMostrarKits')}
+                          onClick={() => alternarExpandido(h.id)}
+                        >{expandidos.has(h.id) ? '▾' : '▸'}</button>
+                      ) : null}
                       <button
                         type="button"
                         onClick={() => abrirNaCalculadora(h)}
@@ -233,9 +284,18 @@ export default function HistoricoView({ onChange, onAbrirNaCalculadora }: { onCh
                       >
                         {h.nome || '-'}
                       </button>
+                      {h.anuncioMaster && h.variantes?.length ? (
+                        <span className="hist-master-badge">
+                          {h.anuncioMaster.tipo === 'cores' ? `${h.variantes.length} ${t('calc.anuncioCores')}` : h.anuncioMaster.tipo === 'kits' ? `${h.variantes.length} ${t('calc.anuncioKits')}` : t('calc.anuncioKitsCores').replace('{k}', String(h.anuncioMaster.kits.length)).replace('{c}', String(h.variantes.length))}
+                        </span>
+                      ) : null}
                     </td>
                     <td style={{ padding: 10 }}>{new Date(h.id).toLocaleDateString('pt-BR')}</td>
-                    <td style={{ padding: 10 }}>{brl(h.precoConsumidor)}</td>
+                    <td style={{ padding: 10 }}>
+                      {h.variantes && h.variantes.length > 1 && Math.min(...h.variantes.map((v) => v.preco)) !== Math.max(...h.variantes.map((v) => v.preco))
+                        ? `${brl(Math.min(...h.variantes.map((v) => v.preco)))} – ${brl(Math.max(...h.variantes.map((v) => v.preco)))}`
+                        : brl(h.precoConsumidor)}
+                    </td>
                     <td style={{ padding: 10 }}>{brl(h.lucroLiquido)}</td>
                     <td style={{ padding: 10 }}>{(h.margem || 0).toFixed(1)}%</td>
                     <td style={{ padding: 10 }}>{brl(h.potMensal)}</td>
@@ -244,8 +304,19 @@ export default function HistoricoView({ onChange, onAbrirNaCalculadora }: { onCh
                         <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: CANAL_COR[h.marketplace]?.bg, color: CANAL_COR[h.marketplace]?.fg, boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent)' }}>{h.marketplace}</span>
                       ) : '-'}
                     </td>
+                    <td style={{ padding: '10px 6px' }}>
+                      {h.anuncioLink ? (
+                        <button type="button" className="btn-outline" title={t('calc.verMeuAnuncio')} aria-label={t('calc.verMeuAnuncio')} style={{ padding: '3px 10px', fontSize: 11.5, whiteSpace: 'nowrap' }} onClick={() => window.open(h.anuncioLink, '_blank')}>{t('calc.ver')}</button>
+                      ) : h.anuncioProdutoId ? (
+                        <span className="hist-anuncio-vinculado" title={h.anuncioProdutoNome}>
+                          <span>{h.anuncioProdutoNome}</span>
+                          <button type="button" aria-label={t('calc.desvincularAnuncio')} title={t('calc.desvincularAnuncio')} onClick={() => desvincularAnuncio(h)}>✕</button>
+                        </span>
+                      ) : (
+                        <button type="button" className="btn-outline" style={{ padding: '3px 10px', fontSize: 11.5, whiteSpace: 'nowrap' }} onClick={() => setVinculando(h)}>{t('calc.vincularAnuncio')}</button>
+                      )}
+                    </td>
                     {([
-                      [h.anuncioLink, 'calc.verMeuAnuncio'],
                       [h.stlLink, 'calc.verStl'],
                       [h.concorrenteLink, 'calc.verAnuncio'],
                     ] as const).map(([url, titulo]) => (
@@ -263,6 +334,32 @@ export default function HistoricoView({ onChange, onAbrirNaCalculadora }: { onCh
                     </td>
                     <td className="col-acoes-sticky" style={{ padding: 10 }}><button className="btn-outline" style={{ padding: '6px 12px', fontSize: 12 }} onClick={() => setSelected(h)}>{t('calc.acoes')}</button></td>
                   </tr>
+                  {h.variantes?.length && expandidos.has(h.id) ? (
+                    <tr className="hist-variantes">
+                      <td colSpan={12}>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>{t('calc.thKitCor')}</th><th>{t('calc.anuncioCusto')}</th><th>{t('calc.thPrecoFinal')}</th>
+                              <th>{t('calc.anuncioLucro')}</th><th>{t('calc.anuncioMargem')}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {h.variantes.map((v, i) => (
+                              <tr key={i}>
+                                <td className="hv"><span className="hv-dot" style={{ background: v.hex }} />{[v.kit, v.cor].filter(Boolean).join(' · ')}</td>
+                                <td className="hv">{brl(v.custo)}</td>
+                                <td className="hv">{brl(v.preco)}</td>
+                                <td className="hv">{brl(v.lucro)}</td>
+                                <td className="hv">{v.margem.toFixed(1)}%</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </td>
+                    </tr>
+                  ) : null}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
@@ -284,6 +381,8 @@ export default function HistoricoView({ onChange, onAbrirNaCalculadora }: { onCh
         onAlternar={(id) => drawerEntryId !== null && alternarMarcador(drawerEntryId, id)}
         onCriar={(m) => drawerEntryId !== null && criarMarcador(drawerEntryId, m)}
       />
+
+      {vinculando && <VincularAnuncioModal calculoId={vinculando.id} calculoNome={vinculando.nome} onClose={() => setVinculando(null)} onEscolher={(p) => vincularAnuncio(vinculando, p)} />}
 
       <HistDrawer entry={selected} onClose={() => setSelected(null)} onChange={handleChange} onAbrirNaCalculadora={onAbrirNaCalculadora} />
     </div>

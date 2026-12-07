@@ -2,7 +2,7 @@
 
 export type Canal = 'Venda direta' | 'Mercado Livre' | 'Mercado Livre Argentina' | 'Mercado Livre México' | 'Shopee' | 'Etsy' | 'TikTok Shop';
 export type ModoPrec = 'preco' | 'margem';
-export type Moeda = 'BRL' | 'USD' | 'EUR' | 'ARS' | 'MXN';
+export type Moeda = 'BRL' | 'USD' | 'EUR' | 'ARS' | 'MXN' | 'GBP' | 'AUD';
 export type CustoCategoria = 'Embalagem' | 'Mão de obra' | 'Acabamento' | 'Outro' | 'Outras';
 export type PgtoId = 'debito' | 'credito' | 'pix' | 'custom';
 export type MlTipo = 'classico' | 'premium';
@@ -83,7 +83,58 @@ export interface LinhaComparativo {
   margem: number;
 }
 
+// Anúncio vindo da extensão: o cálculo master é o produto; kits e cores são filhos dele.
+// O kit herda os custos base do master (impressora, kWh, imposto, taxas do canal) e ajusta
+// só o que muda; a cor só troca o filamento (cor e, se informado, o preço/kg).
+export interface CorKit {
+  id: string;
+  nome: string;
+  hex: string;
+  precoKg: number; // 0 = usa o preço/kg do filamento base
+  precoAnuncio: number; // 0 = usa o preço do kit
+  estoque: number;
+}
+
+export interface KitAnuncio {
+  id: string;
+  nome: string;
+  pecas: number; // quantas peças base o kit leva (multiplica peso e tempo)
+  extras: number; // custo extra só deste kit (ex.: embalagem maior)
+  precoAnuncio: number;
+  vendidos: number;
+  cores: CorKit[];
+}
+
+// Que variações o anúncio tem: só cores, só kits, ou kits com cores dentro.
+export type TipoVariacao = 'cores' | 'kits' | 'kits-cores';
+
+export interface AnuncioMaster {
+  tipo?: TipoVariacao; // ausente = 'kits-cores' (cálculos salvos antes do seletor)
+  titulo: string;
+  foto: string;
+  canal: Canal;
+  link: string;
+  vendidos: number;
+  kits: KitAnuncio[];
+}
+
+// Resultado de cada kit × cor, guardado no histórico para a linha expansível.
+export interface VarianteResumo {
+  kit: string;
+  cor: string;
+  hex: string;
+  custo: number;
+  preco: number;
+  lucro: number;
+  margem: number;
+}
+
 export interface HistoricoEntry {
+  // Anúncio do Seller (Anúncios marketplace) vinculado a este cálculo, quando não há link público.
+  anuncioProdutoId?: string;
+  anuncioProdutoNome?: string;
+  anuncioMaster?: AnuncioMaster;
+  variantes?: VarianteResumo[];
   id: number; // Date.now()
   // Guardados para que copiar o cálculo para outro canal mantenha os extras e o preço do kWh.
   accItems?: AccItem[];
@@ -217,6 +268,7 @@ export interface CalculoState {
   accItems: AccItem[];
 
   adsAtivo: boolean;
+
 }
 
 export interface CalculoResultado {

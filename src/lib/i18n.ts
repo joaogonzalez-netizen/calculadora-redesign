@@ -27,6 +27,9 @@ export const IDIOMAS_DISPONIVEIS: { id: Idioma; label: string; bandeira: string 
   { id: 'es', label: 'Español', bandeira: '🇪🇸' },
 ];
 
+import { DROP_EN, DROP_ES, DROP_PT } from './finderDropI18n';
+import { MODELOS_EN, MODELOS_ES, MODELOS_PT } from './finderModelosI18n';
+
 type Dicionario = Record<string, string>;
 
 const pt: Dicionario = {
@@ -41,6 +44,49 @@ const pt: Dicionario = {
   'calc.grupoExtras': 'Extras',
   'calc.painelVazioTitulo': 'Seu preço aparece aqui',
   'calc.painelVazioDesc': 'Preencha os campos ao lado. O preço e a margem são calculados ao vivo, sem precisar clicar em nada.',
+  'calc.anuncioVazioTitulo': 'Veio de um anúncio com kits e cores?',
+  'calc.anuncioVazioTexto': 'A extensão leva o anúncio para cá como um cálculo master, com os kits e as cores dentro dele.',
+  'calc.anuncioOu': 'ou',
+  'calc.anuncioSellerTitulo': 'Ou escolha um anúncio seu no Seller',
+  'calc.anuncioSellerEscolha': 'Selecione um anúncio…',
+  'calc.anuncioSellerUsar': 'Usar anúncio',
+  'calc.anuncioManualTitulo': 'Cadastrar as variações à mão',
+  'calc.anuncioManualTexto': 'Esse produto tem variações? Escolha o que varia e mostramos só os campos necessários.',
+  'calc.anuncioTipoCores': 'Só cores',
+  'calc.anuncioTipoCoresDesc': 'Mesma peça em cores diferentes. Pede nome da cor, R$/kg (se mudar) e preço.',
+  'calc.anuncioTipoKits': 'Só kits',
+  'calc.anuncioTipoKitsDesc': 'Quantidades ou conjuntos diferentes. Pede nome, peças, extras e preço do kit.',
+  'calc.anuncioTipoKitsCores': 'Kits e cores',
+  'calc.anuncioTipoKitsCoresDesc': 'Cada kit tem várias cores. Pede os dados do kit e as cores dentro dele.',
+  'calc.anuncioTipoLabel': 'O que varia neste anúncio',
+  'calc.anuncioAjudaCores': 'Campos necessários: preço no anúncio e, para cada cor, o nome. O R$/kg da cor e o preço da cor só se forem diferentes do padrão.',
+  'calc.anuncioAjudaKits': 'Campos necessários: para cada kit, o nome, as peças, os extras e o preço no anúncio.',
+  'calc.anuncioVariacoes': 'variações',
+  'calc.anuncioTituloPadrao': 'Produto com variações',
+  'calc.anuncioSimular': 'Simular anúncio da extensão',
+  'calc.anuncioMasterTitulo': 'Anúncio e kits',
+  'calc.anuncioMasterAjuda': 'Campos necessários: dados do kit (nome, peças, extras, preço) e as cores dentro dele. Os custos base (impressora, filamento, tempo, imposto e taxas do canal) vêm do cálculo abaixo. Cada kit multiplica peso e tempo pelas peças e soma os extras dele; a cor só troca o filamento.',
+  'calc.anuncioPreencherBase': 'Preencha tempo e filamento da peça base abaixo para ver o custo de cada kit e cor.',
+  'calc.anuncioKits': 'kits',
+  'calc.anuncioCores': 'cores',
+  'calc.anuncioRemover': 'Remover anúncio',
+  'calc.anuncioNomeKit': 'Nome do kit',
+  'calc.anuncioRemoverKit': 'Remover kit',
+  'calc.anuncioRemoverCor': 'Remover cor',
+  'calc.anuncioPecasKit': 'Peças no kit',
+  'calc.anuncioExtrasKit': 'Extras do kit',
+  'calc.anuncioPrecoKit': 'Preço no anúncio',
+  'calc.anuncioPrecoKg': 'R$/kg da cor',
+  'calc.anuncioPrecoCor': 'Preço da cor',
+  'calc.anuncioCusto': 'Custo',
+  'calc.anuncioLucro': 'Lucro',
+  'calc.anuncioMargem': 'Margem',
+  'calc.anuncioAddCor': 'Adicionar cor',
+  'calc.anuncioAddKit': 'Adicionar kit',
+  'calc.anuncioKitsCores': '{k} kits · {c} cores',
+  'calc.thKitCor': 'Kit / cor',
+  'calc.anuncioMostrarKits': 'Mostrar kits e cores',
+  'calc.anuncioEsconderKits': 'Esconder kits e cores',
   'calc.layoutLabel': 'Visualização:',
   'wiz.layoutWizard': 'Passo a passo',
   'wiz.precoTodos': 'Preço de venda em todos os canais',
@@ -1730,6 +1776,19 @@ const pt: Dicionario = {
   'calc.thData': 'Data',
   'calc.thFaixa': 'Faixa',
   'calc.thAnuncios': 'Anúncios',
+  'calc.vincularAnuncio': 'Vincular',
+  'calc.desvincularAnuncio': 'Desvincular anúncio',
+  'calc.fechar': 'Fechar',
+  'calc.vincularAnuncioTitulo': 'Vincular a um anúncio',
+  'calc.vincularAnuncioTexto': 'Escolha o anúncio do Seller que usa o cálculo "{nome}". O custo dele passa a valer para esse anúncio.',
+  'calc.vincularAnuncioBuscar': 'Buscar por título ou SKU',
+  'calc.vincularAnuncioNenhum': 'Nenhum anúncio encontrado.',
+  'calc.vincularSubstituirTitulo': 'Esse anúncio já tem custo vinculado',
+  'calc.vincularSubstituirTexto': '"{anuncio}" usa hoje: {atual}. Quer trocar para o cálculo "{novo}"?',
+  'calc.vincularSubstituir': 'Substituir',
+  'calc.vincularVoltar': 'Voltar',
+  'calc.vincularCalculoSalvo': 'um cálculo salvo',
+  'calc.vincularCustoManual': 'um custo informado manualmente',
   'calc.thFonteStl': 'Fonte STL',
   'calc.thLucro': 'Lucro',
   'calc.thMarcador': 'Marcador',
@@ -1975,6 +2034,8 @@ const pt: Dicionario = {
   'marketing.logo.previaNomeVazio': 'Sua marca',
   'marketing.logo.previaAviso': 'A prévia muda conforme você responde. As opções finais são criadas pela IA.',
   'marketing.logo.gerarNovamente': 'Gerar novas versões',
+  ...DROP_PT,
+  ...MODELOS_PT,
 };
 
 const en: Dicionario = {
@@ -3919,6 +3980,8 @@ const en: Dicionario = {
   'marketing.logo.previaNomeVazio': 'Your brand',
   'marketing.logo.previaAviso': 'The preview changes as you answer. Final options are created by AI.',
   'marketing.logo.gerarNovamente': 'Generate new versions',
+  ...DROP_EN,
+  ...MODELOS_EN,
 };
 
 const es: Dicionario = {
@@ -5843,6 +5906,8 @@ const es: Dicionario = {
   'marketing.logo.previaNomeVazio': 'Tu marca',
   'marketing.logo.previaAviso': 'La vista previa cambia según respondés. Las opciones finales las crea la IA.',
   'marketing.logo.gerarNovamente': 'Generar nuevas versiones',
+  ...DROP_ES,
+  ...MODELOS_ES,
 };
 
 export const DICIONARIOS: Record<Idioma, Dicionario> = { pt, en, es };
