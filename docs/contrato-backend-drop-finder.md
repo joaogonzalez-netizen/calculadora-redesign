@@ -47,7 +47,7 @@ Campos:
 | `id` / `slug` | Identificam o drop na plataforma STLFLIX; o slug monta as URLs. |
 | `ordem` | Inteiro 1..6, único entre os ativos. Define a posição na tela. |
 | `ativo` | `false` tira o drop do bloco sem apagar o registro. |
-| `imagens[]` | 1 a N fotos (a primeira é a capa), em WebP, largura de 600 px. Alimenta o carrossel; sem foto a tela mostra um ícone. |
+| `imagens[]` | 1 a N fotos (a primeira aparece primeiro), em WebP, largura de 600 px. Alimenta o carrossel; sem foto a tela mostra um ícone. |
 | `urlIa` | Opcional. Presente só quando o drop tem modelo no STLIA; define se o modal oferece "Gerar no STLIA". |
 | `metricas.*.valor` | `null` quando indisponível: a tela mostra "—", nunca zero. |
 | `metricas.*.fonte` / `atualizadoEm` | Obrigatórios em todo valor, para rastrear de onde veio e quando foi atualizado. |
