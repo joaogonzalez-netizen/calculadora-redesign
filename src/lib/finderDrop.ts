@@ -43,10 +43,23 @@ export interface CampoDrop {
 
 export interface ModeloDrop {
   id: string;
-  /** Posição no drop (1 = mais vendido). */
+  /** Ordem no bloco (1 = primeiro). Só ordena: não é exibida como ranking. */
   posicao: number;
   nome: string;
+  /** Fallback visual (prévia 3D e gerador) quando não há foto. */
   emoji: string;
+  /** Slug do drop na plataforma STLFLIX. */
+  slug: string;
+  /** Página do drop na STLFLIX (destino do "Baixar pronto"). */
+  urlFlix: string;
+  /** Página do modelo no STLIA; só existe nos drops que têm versão gerável. Sem ela o modal mostra só o download. */
+  urlIa?: string;
+  /** Fotos do drop, a primeira é a capa. Alimenta o carrossel. */
+  imagens: string[];
+  /** Quantidade de modelos dentro do drop. */
+  modelosQtd: number;
+  /** Data de lançamento do drop (AAAA-MM-DD). */
+  lancadoEm: string;
   /** Vendas acumuladas recentes nos marketplaces. */
   vendas: CampoDrop;
   /** Custo médio de produção (R$). `estimado` = vem de estimativa, não de custo real. */
@@ -57,20 +70,52 @@ export interface ModeloDrop {
   preco: CampoDrop;
 }
 
-const FONTE = 'Marketplaces (mock)';
 const DATA = '2026-11-30';
-const c = (valor: number | null): CampoDrop => ({ valor, fonte: FONTE, atualizadoEm: DATA });
-const custo = (valor: number | null, estimado = true) => ({ ...c(valor), estimado });
 
-/** Números de exemplo. O 6º modelo tem custo indisponível para exercitar o "—". */
+const CDN = 'https://stlflix.b-cdn.net/';
+const foto = (arquivo: string) => `${CDN}${arquivo}?width=600&format=webp`;
+const URL_DROP = (slug: string) => `https://platform.stlflix.com/pt-BR/drops/${slug}`;
+const URL_IA = (slug: string) => `https://ai.stlflix.com/model/${slug}`;
+/** Métricas de mercado ainda sem fonte (o time de desenvolvimento define): a UI mostra "—". */
+const SEM_DADO = { fonte: 'Pendente (backend)', atualizadoEm: DATA };
+const pendente = () => ({ vendas: { valor: null, ...SEM_DADO }, custo: { valor: null, ...SEM_DADO, estimado: true }, margem: { valor: null, ...SEM_DADO }, preco: { valor: null, ...SEM_DADO } });
+
+/** Os drops desta semana, na ordem de exibição. Fotos e dados vêm das páginas públicas dos drops (sem a arte de capa). Contrato de backend: docs/contrato-backend-drop-finder.md */
 export const DROP_ATUAL: ModeloDrop[] = [
-  { id: 'dp1', posicao: 1, nome: 'Porta-ampola organizador', emoji: '🧴', vendas: c(52000), custo: custo(6.4), margem: c(58), preco: c(29.9) },
-  { id: 'dp2', posicao: 2, nome: 'Suporte de fone articulado', emoji: '🎧', vendas: c(41000), custo: custo(8.1), margem: c(54), preco: c(34.9) },
-  { id: 'dp3', posicao: 3, nome: 'Organizador de cabos modular', emoji: '🔌', vendas: c(33500), custo: custo(4.2), margem: c(61), preco: c(19.9) },
-  { id: 'dp4', posicao: 4, nome: 'Vaso geométrico autoirrigável', emoji: '🪴', vendas: c(27800), custo: custo(11.5), margem: c(47), preco: c(54.9) },
-  { id: 'dp5', posicao: 5, nome: 'Porta-escovas minimalista', emoji: '🪥', vendas: c(19200), custo: custo(5.7), margem: c(52), preco: c(24.9) },
-  { id: 'dp6', posicao: 6, nome: 'Suporte de tablet dobrável', emoji: '📱', vendas: c(14600), custo: custo(null), margem: c(null), preco: c(44.9) },
+  {
+    id: 'community-drop-35', posicao: 1, nome: 'Santinhos do Monitor', emoji: '🖥️', slug: 'community-drop-35',
+    urlFlix: URL_DROP('community-drop-35'), urlIa: URL_IA('screen-companion'), modelosQtd: 15, lancadoEm: '2026-11-27',
+    imagens: ['Little_Savior_Monitor_Buddy_thumb_PT_BR_0a9f8e165b.png', 'Heart_Wink_Monitor_Buddy_thumb_PT_BR_59ff4d030e.png', 'Good_Shepherd_Monitor_Buddy_thumb_PT_BR_cf17d4774f.png', 'Sacred_Heart_Monitor_Buddy_thumb_PT_BR_e59a0562a0.png', 'Holy_Prayer_Monitor_Buddy_thumb_PT_BR_b47d59af59.png'].map(foto),
+    ...pendente(),
+  },
+  {
+    id: 'drop-390', posicao: 2, nome: 'Vial Guard', emoji: '🧴', slug: 'drop-390',
+    urlFlix: URL_DROP('drop-390'), urlIa: URL_IA('vial-guard'), modelosQtd: 11, lancadoEm: '2026-12-04',
+    imagens: ['Rose_Bloom_Vial_Casethumb_PT_BR_9b453376cd.png', 'Wicker_Jar_Vial_Casethumb_PT_BR_58bd9d0336.png', 'Cobblestone_Vial_Case_thumb_PT_BR_e2f8816ba5.png', 'Tin_Can_Vial_Casethumb_PT_BR_266f0b3513.png', 'Trail_Flask_Vial_Casethumb_PT_BR_b28b9fb315.png'].map(foto),
+    ...pendente(),
+  },
+  {
+    id: 'extra-drop-108', posicao: 3, nome: 'Fragrância Intensa', emoji: '🕯️', slug: 'extra-drop-108',
+    urlFlix: URL_DROP('extra-drop-108'), modelosQtd: 7, lancadoEm: '2025-07-28',
+    imagens: ['Crumpled_Calm_Incense_Holderthumb_cd3c2cc5a5.jpg', 'Zen_Balance_Incense_Holder_thumb_c34c16e752.png', 'Misty_Peak_Backflow_Burnerthumb_3342309bd3.jpg', 'Still_Waters_Incense_Holderthumb_397500ceb5.jpg', 'Slow_Burn_Incense_Holderthumb_c8570208b5.jpg'].map(foto),
+    ...pendente(),
+  },
+  {
+    id: 'drop-379', posicao: 4, nome: 'Surpresas Natalinas de Tricô', emoji: '🎄', slug: 'drop-379',
+    urlFlix: URL_DROP('drop-379'), modelosQtd: 7, lancadoEm: '2026-10-28',
+    imagens: ['Cozy_Reindeer_thumb_PT_BR_ec3d658fce.png', 'Scarfed_Penguinthumb_PT_BR_418e134e77.png', 'Little_Workshop_Elfthumb_PT_BR_4d32852f58.png', 'Gingerbread_Buddy_thumb_PT_BR_3abf1b3aa6.png', 'Jolly_Santa_thumb_PT_BR_3583532034.png'].map(foto),
+    ...pendente(),
+  },
+  {
+    id: 'drop-388', posicao: 5, nome: 'Histórias Santas na Parede', emoji: '🖼️', slug: 'drop-388',
+    urlFlix: URL_DROP('drop-388'), modelosQtd: 6, lancadoEm: '2026-11-30',
+    imagens: ['Walking_on_Water_Wall_Panelthumb_PT_BR_186052e9b4.png', 'Reach_of_Faith_Wall_Panelthumb_PT_BR_4460f4f01f.png', 'The_Crucifixion_Wall_Panel_thumb_PT_BR_2828dfc570.png', 'The_Good_Shepherd_Wall_Panelthumb_PT_BR_c8ec36ad8a.png', 'Holy_Family_Wall_Panel_thumb_PT_BR_bd3fdbf735.png'].map(foto),
+    ...pendente(),
+  },
 ];
+
+/** O bloco reserva sempre 6 posições; o backend completa as que faltarem (regra no contrato). */
+export const DROP_SLOTS = 6;
 
 export const DROP_ATUALIZADO_DIA = 'monday'; // TODO(conteúdo): confirmar o dia real (ponto em aberto 1).
 
