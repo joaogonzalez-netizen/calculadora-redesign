@@ -5,7 +5,6 @@ import Icon from '../Icon';
 import CarrosselDrop from './CarrosselDrop';
 import {
   CREDITOS_POR_GERACAO,
-  DROP_ATUAL,
   FORMAS,
   PREVIAS_GRATIS_POR_DIA,
   TEXTURAS,
@@ -36,13 +35,15 @@ interface PosAcao {
 
 interface Props {
   flags: FlagsDrop;
+  /** Drops ativos a exibir (até 6), já na ordem do cadastro. */
+  drops: ModeloDrop[];
   aba: string;
   /** Abre o gerador de anúncios com o modelo já como título do rascunho. */
   onCriarAnuncio: (modelo: ModeloDrop) => void;
 }
 
 /** Bloco "Mais vendidos da semana · Drop STLFLIX". Mesmo conteúdo nas abas Todos, Mercado Livre e Shopee. */
-export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
+export default function FinderDrop({ flags, drops, aba, onCriarAnuncio }: Props) {
   const { t, idioma } = useI18n();
   const [modal, setModal] = useState<Modal | null>(null);
   const [posAcao, setPosAcao] = useState<PosAcao | null>(null);
@@ -124,6 +125,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
         </div>
       </header>
       <p className="busc-dropflix-sub">{t('drop.subtitulo')}</p>
+      {drops.length === 0 && <p className="busc-dropflix-vazio">{t('drop.vazio')}</p>}
 
       {posAcao && (
         <div className="busc-dropflix-pos" role="status">
@@ -141,7 +143,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
       )}
 
       <div className={'busc-dropflix-lista' + (flags.posicao === 'A2' ? ' carrossel' : '') + (flags.posicao === 'C' ? ' compacta' : '')}>
-        {flags.posicao === 'B' ? DROP_ATUAL.map((m) => (
+        {flags.posicao === 'B' ? drops.map((m) => (
           <article key={m.id} className="busc-dropflix-hero">
             <CarrosselDrop imagens={m.imagens} nome={m.nome} emoji={m.emoji} />
             <button type="button" className="busc-dropflix-hero-corpo" onClick={() => verOpcoes(m)}>
@@ -155,7 +157,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
               <span className="busc-dropflix-hero-cta">{t('drop.verOpcoes')}</span>
             </button>
           </article>
-        )) : flags.posicao === 'C' ? DROP_ATUAL.map((m) => (
+        )) : flags.posicao === 'C' ? drops.map((m) => (
           <button key={m.id} type="button" className="busc-dropflix-mini" onClick={() => verOpcoes(m)}>
             <span className="busc-dropflix-mini-thumb">{m.imagens[0] ? <img src={m.imagens[0]} alt="" /> : m.emoji}</span>
             <span className="busc-dropflix-mini-txt">
@@ -163,7 +165,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
               <em>{m.margem.valor === null ? '—' : m.margem.valor + '%'} {t('drop.margem').toLowerCase()}</em>
             </span>
           </button>
-        )) : DROP_ATUAL.map((m) => (
+        )) : drops.map((m) => (
           <ModeloCard key={m.id} modelo={m} flags={flags} onBaixar={() => aoClicarCard(m, 'baixar')} onGerar={() => aoClicarCard(m, 'gerar')} onOpcoes={() => verOpcoes(m)} />
         ))}
       </div>
@@ -383,7 +385,7 @@ export function GeradorIa({ modelo, temAcesso, creditos = CREDITOS_POR_GERACAO, 
 }
 
 /** Controles de teste A/B (feature flags simuladas) e acesso do seller. Só existe no protótipo. */
-export function DropFlagsPanel({ flags, onChange }: { flags: FlagsDrop; onChange: (f: FlagsDrop) => void }) {
+export function DropFlagsPanel({ flags, onChange, onBackoffice }: { flags: FlagsDrop; onChange: (f: FlagsDrop) => void; onBackoffice: () => void }) {
   const { t } = useI18n();
   const set = (parcial: Partial<FlagsDrop>) => { const n = { ...flags, ...parcial }; salvarFlagsDrop(n); onChange(n); };
   return (
@@ -391,6 +393,7 @@ export function DropFlagsPanel({ flags, onChange }: { flags: FlagsDrop; onChange
       <summary>{t('drop.flag.teste')}</summary>
       <label className="busc-dropflix-flag-check"><input type="checkbox" checked={flags.temFlix} onChange={(e) => set({ temFlix: e.target.checked })} /> {t('drop.flag.temFlix')}</label>
       <label className="busc-dropflix-flag-check"><input type="checkbox" checked={flags.temIa} onChange={(e) => set({ temIa: e.target.checked })} /> {t('drop.flag.temIa')}</label>
+      <button type="button" className="btn-outline cl-btn-sm busc-dropflix-flag-bo" onClick={onBackoffice}>{t('drop.bo.abrir')}</button>
     </details>
   );
 }
