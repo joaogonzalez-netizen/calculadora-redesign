@@ -28,6 +28,7 @@ export const IDIOMAS_DISPONIVEIS: { id: Idioma; label: string; bandeira: string 
 ];
 
 import { DROP_EN, DROP_ES, DROP_PT } from './finderDropI18n';
+import { MODELOS_EN, MODELOS_ES, MODELOS_PT } from './finderModelosI18n';
 
 type Dicionario = Record<string, string>;
 
@@ -2034,6 +2035,7 @@ const pt: Dicionario = {
   'marketing.logo.previaAviso': 'A prévia muda conforme você responde. As opções finais são criadas pela IA.',
   'marketing.logo.gerarNovamente': 'Gerar novas versões',
   ...DROP_PT,
+  ...MODELOS_PT,
 };
 
 const en: Dicionario = {
@@ -3979,6 +3981,7 @@ const en: Dicionario = {
   'marketing.logo.previaAviso': 'The preview changes as you answer. Final options are created by AI.',
   'marketing.logo.gerarNovamente': 'Generate new versions',
   ...DROP_EN,
+  ...MODELOS_EN,
 };
 
 const es: Dicionario = {
@@ -5904,6 +5907,7 @@ const es: Dicionario = {
   'marketing.logo.previaAviso': 'La vista previa cambia según respondés. Las opciones finales las crea la IA.',
   'marketing.logo.gerarNovamente': 'Generar nuevas versiones',
   ...DROP_ES,
+  ...MODELOS_ES,
 };
 
 export const DICIONARIOS: Record<Idioma, Dicionario> = { pt, en, es };

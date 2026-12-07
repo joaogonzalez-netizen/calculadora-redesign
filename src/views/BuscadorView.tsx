@@ -2,17 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import ReportarItemModal from '../components/buscador/ReportarItemModal';
 import { criarReport, idsOcultosPara, lerReports, reportsRestantesHoje, type NovoReport } from '../lib/finderReports';
 import { USUARIO } from '../lib/dashboardMock';
-import { PRODUTOS_BUSCA_LISTA, lucroEstimado, DROPS_STLAI, DROPS_STLFLIX, DESTAQUES_STLFLIX, type ProdutoBusca, type DropVitrine } from '../lib/buscadorMock';
-import enfeitesFamilia from '../assets/buscador/enfeites-familia.png';
+import { PRODUTOS_BUSCA_LISTA, lucroEstimado, type ProdutoBusca } from '../lib/buscadorMock';
 import { BUSCADOR_FAVORITOS_KEY, readJson, writeJson } from '../lib/storage';
 import { useI18n } from '../context/I18nContext';
 import Icon from '../components/Icon';
 import InfoDot from '../components/InfoDot';
 import Paginacao from '../components/buscador/Paginacao';
 import FinderDrop, { DropFlagsPanel } from '../components/buscador/FinderDrop';
+import ModelosStrip from '../components/buscador/ModelosStrip';
 import { abaTemDrop, lerFlagsDrop, type FlagsDrop, type ModeloDrop } from '../lib/finderDrop';
 import { PAGINA_TAM, limitarPagina } from '../lib/paginacao';
-import { MARKETPLACES_BUSCA, SEM_CATEGORIA, categoriaFinder, categoriaNativa, contarCategorias, type MarketplaceBusca } from '../lib/finderCategorias';
+import { MARKETPLACES_BUSCA, SEM_CATEGORIA, categoriaNativa, contarCategorias, type MarketplaceBusca } from '../lib/finderCategorias';
 
 const PARAMS_BUSCADOR = ['page', 'q', 'idade'] as const;
 
@@ -23,20 +23,14 @@ function lerUrl() {
 
 type Aba = 'todos' | 'ml' | 'mlar' | 'etsy' | 'shopee' | 'personalizaveis' | 'drops';
 
-// Mockup de UX das categorias do Finder: três versões alternáveis, no mesmo
-// padrão do seletor "Visualização" do Painel.
-type Variante = 'A' | 'B' | 'C';
+/** Janela de publicação do "Subindo agora". */
+const DIAS_SUBINDO = 90;
+/** Itens por camada (carrossel) na home do Finder e máximo de camadas de categoria. */
+const ITENS_POR_CAMADA = 12;
+const MAX_CAMADAS = 8;
+const SECAO_SUBINDO = '__subindo__';
 type Ordem = 'mais-vendidos' | 'menor-preco' | 'maior-preco' | 'maior-lucro' | 'maior-margem';
-const VARIANTES: { key: Variante; chaveLabel: string; chaveNota: string }[] = [
-  { key: 'A', chaveLabel: 'buscador.varA', chaveNota: 'buscador.varNotaA' },
-  { key: 'B', chaveLabel: 'buscador.varB', chaveNota: 'buscador.varNotaB' },
-  { key: 'C', chaveLabel: 'buscador.varC', chaveNota: 'buscador.varNotaC' },
-];
-const VARIANTE_KEY = 'stlseller_finder_variante';
 const MARKETPLACE_DA_ABA: Partial<Record<Aba, MarketplaceBusca>> = { ml: 'Mercado Livre', etsy: 'Etsy', shopee: 'Shopee' };
-/** Versão C: itens mostrados por marketplace antes do "Ver todos". */
-const ITENS_POR_BLOCO = 6;
-
 /** Aba "Todos": alterna os marketplaces (um de cada por vez) mantendo a ordem original dentro de cada um. */
 function intercalarMarketplaces(lista: ProdutoBusca[]): ProdutoBusca[] {
   const filas = MARKETPLACES_BUSCA.map((m) => lista.filter((p) => p.marketplace === m));
@@ -72,26 +66,16 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
   const topoLista = useRef<HTMLDivElement>(null);
   const primeiraRenderPagina = useRef(true);
   const [aba, setAbaRaw] = useState<Aba>('todos');
-  const [variante, setVariante] = useState<Variante>(() => {
-    const salva = readJson<string>(VARIANTE_KEY, 'A');
-    return VARIANTES.some((v) => v.key === salva) ? (salva as Variante) : 'A';
-  });
-  // Categoria escolhida nos chips ('' = todas). Na versão A é a nativa do marketplace; em B e C, a do Finder.
-  const [catSel, setCatSel] = useState('');
   const [ordem, setOrdem] = useState<Ordem>('mais-vendidos');
+  // Camada aberta pelo "Ver todos" (null = home em camadas).
+  const [secao, setSecao] = useState<string | null>(null);
 
   function setAba(a: Aba) {
     setAbaRaw(a);
-    setCatSel('');
+    setSecao(null);
     setPagina(1);
   }
 
-  function trocarVariante(v: Variante) {
-    setVariante(v);
-    writeJson(VARIANTE_KEY, v);
-    setCatSel('');
-    setPagina(1);
-  }
   // Reports: itens reportados somem da busca deste seller (e a lista negra some pra todos).
   const [reports, setReports] = useState(() => lerReports());
   const [reportando, setReportando] = useState<ProdutoBusca | null>(null);
@@ -135,8 +119,6 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
 
   const vitrine = aba === 'personalizaveis' || aba === 'drops';
 
-  const extrairCategoria = variante === 'A' ? categoriaNativa : categoriaFinder;
-
   const listaBase = useMemo(() => {
     const ocultos = idsOcultosPara(USUARIO.id, reports);
     let lista = PRODUTOS_BUSCA_LISTA.filter((p) => !ocultos.has(p.id));
@@ -153,14 +135,7 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
     return lista;
   }, [busca, idade, somenteFavoritos, favoritos, reports, aba]);
 
-  // Os chips de categoria contam a lista toda do marketplace; só o "Subindo agora" aplica o corte de 30 dias.
-  const chipsCategoria = useMemo(() => contarCategorias(listaBase, extrairCategoria), [listaBase, extrairCategoria]);
-  const listaSubindo = useMemo(() => {
-    const recentes = listaBase.filter((p) => p.vendas30d > 0);
-    return MARKETPLACE_DA_ABA[aba] ? recentes : intercalarMarketplaces(recentes);
-  }, [listaBase, aba]);
-  const produtos = useMemo(() => {
-    const filtrada = catSel ? listaSubindo.filter((p) => extrairCategoria(p) === catSel) : listaSubindo;
+  const ordenar = useMemo(() => {
     const chave: Record<Ordem, (p: ProdutoBusca) => number> = {
       'mais-vendidos': (p) => -p.vendas30d,
       'menor-preco': (p) => p.precoAtual,
@@ -169,12 +144,28 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
       'maior-margem': (p) => -(p.margemPct ?? 0),
     };
     // "Mais vendidos" mantém a ordem da API (o mock repete produtos-base, ordená-los empilharia cópias).
-    if (ordem === 'mais-vendidos') return filtrada;
-    return [...filtrada].sort((a, b) => chave[ordem](a) - chave[ordem](b));
-  }, [listaSubindo, catSel, extrairCategoria, ordem]);
-  // Versão A só tem categorias quando há um marketplace escolhido (cada um tem a sua lista).
-  const mostrarChips = variante !== 'A' || aba === 'ml' || aba === 'etsy' || aba === 'shopee';
+    return (lista: ProdutoBusca[]) => (ordem === 'mais-vendidos' ? lista : [...lista].sort((a, b) => chave[ordem](a) - chave[ordem](b)));
+  }, [ordem]);
 
+  // "Subindo agora": só itens que venderam e foram publicados nos últimos 90 dias.
+  const subindo = useMemo(() => {
+    const recentes = listaBase.filter((p) => p.vendas30d > 0 && p.diasNoAr <= DIAS_SUBINDO);
+    return ordenar(MARKETPLACE_DA_ABA[aba] ? recentes : intercalarMarketplaces(recentes));
+  }, [listaBase, aba, ordenar]);
+
+  // Camadas por categoria nativa do marketplace, das maiores para as menores.
+  const camadas = useMemo(() => contarCategorias(listaBase, categoriaNativa)
+    .filter((c) => c.nome !== SEM_CATEGORIA)
+    .slice(0, MAX_CAMADAS)
+    .map((c) => ({ ...c, itens: ordenar(listaBase.filter((p) => categoriaNativa(p) === c.nome)) })), [listaBase, ordenar]);
+
+  // Busca, filtros e "Ver todos" trocam a home em camadas por uma lista única paginada.
+  const modoLista = secao !== null || busca.trim() !== '' || idade !== '' || somenteFavoritos;
+  const produtos = useMemo(() => {
+    if (secao === SECAO_SUBINDO) return subindo;
+    if (secao) return ordenar(listaBase.filter((p) => categoriaNativa(p) === secao));
+    return ordenar(listaBase);
+  }, [secao, subindo, listaBase, ordenar]);
   const totalPaginas = Math.max(1, Math.ceil(produtos.length / PAGINA_TAM));
   const paginaAtual = limitarPagina(pagina, totalPaginas);
   const inicio = (paginaAtual - 1) * PAGINA_TAM;
@@ -226,14 +217,6 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
           <h1>{t('buscador.titulo')} <span className="busc-beta-pill">{t('buscador.beta')}</span></h1>
           <p>{t('buscador.subtitulo')}</p>
         </div>
-        <div className="cluster-modo-row busc-var-row">
-          <span className="hint">{t('buscador.visualizacao')}</span>
-          <div className="cluster-modo-toggle painel-modo-toggle">
-            {VARIANTES.map((v) => (
-              <button key={v.key} type="button" className={variante === v.key ? 'active' : ''} onClick={() => trocarVariante(v.key)}>{t(v.chaveLabel)}</button>
-            ))}
-          </div>
-        </div>
         <button
           type="button"
           className={'pill-btn busc-fav-toggle' + (somenteFavoritos ? ' active' : '')}
@@ -246,10 +229,10 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
       <div className="busc-tabs-row">
         <div className="busc-tabs">
           <Tab ativo={aba === 'todos'} onClick={() => setAba('todos')}>{t('buscador.tabTodos')}</Tab>
+          <Tab ativo={aba === 'shopee'} onClick={() => setAba('shopee')}>{t('buscador.tabShopee')}</Tab>
           <Tab ativo={aba === 'ml'} onClick={() => setAba('ml')}>{t('buscador.tabMercadoLivre')}</Tab>
           <Tab ativo={aba === 'mlar'} onClick={() => setAba('mlar')}>{t('buscador.tabMercadoLivreAr')}</Tab>
           <Tab ativo={aba === 'etsy'} onClick={() => setAba('etsy')}>{t('buscador.tabEtsy')}</Tab>
-          <Tab ativo={aba === 'shopee'} onClick={() => setAba('shopee')}>{t('buscador.tabShopee')}</Tab>
           <Tab ativo={aba === 'personalizaveis'} marca="ai" onClick={() => setAba('personalizaveis')}>
             <Icon name="spark" size={15} />{t('buscador.tabPersonalizaveis')}
           </Tab>
@@ -259,9 +242,6 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
         </div>
         <span className="pill-btn busc-stl-link">{t('buscador.buscadorStls')}</span>
       </div>
-
-      {aba === 'personalizaveis' && <VitrineIntro marca="ai" />}
-      {aba === 'drops' && <VitrineIntro marca="flix" />}
 
       {abaTemDrop(aba) && <div className="busc-drop-flags-row"><DropFlagsPanel flags={flagsDrop} onChange={setFlagsDrop} /></div>}
 
@@ -305,29 +285,8 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
         </span>
       </div>
 
-      {aba === 'personalizaveis' && (
-        <>
-          <div className="busc-drop-grid">
-            {DROPS_STLAI.slice(0, 3).map((d, i) => <DropCard key={d.id} drop={{ ...d, imagem: i === 0 ? enfeitesFamilia : undefined }} marca="ai" />)}
-            <VerTodosCard marca="ai" />
-          </div>
-          <p className="busc-nota">{t('buscador.stlai.nota')}</p>
-        </>
-      )}
-
-      {aba === 'drops' && (
-        <>
-          <div className="busc-drop-grid">
-            {DROPS_STLFLIX.map((d) => <DropCard key={d.id} drop={d} marca="flix" />)}
-            <VerTodosCard marca="flix" />
-          </div>
-          <h3 className="busc-drop-destaque">{t('buscador.flix.destaque')}</h3>
-          <div className="busc-drop-grid">
-            {DESTAQUES_STLFLIX.map((d) => <DropCard key={d.id} drop={d} marca="flix" />)}
-          </div>
-          <p className="busc-nota">{t('buscador.flix.nota')}</p>
-        </>
-      )}
+      {aba === 'personalizaveis' && <ModelosStrip marca="ai" flags={flagsDrop} />}
+      {aba === 'drops' && <ModelosStrip marca="flix" flags={flagsDrop} />}
 
       {!vitrine && (
         <div className={'busc-com-drop' + (flagsDrop.posicao === 'B' && abaTemDrop(aba) ? ' lateral' : '')}>
@@ -335,63 +294,71 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
           <aside className="busc-drop-aside"><FinderDrop flags={flagsDrop} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} /></aside>
         )}
         <div className="busc-com-drop-lista">
-        {abaTemDrop(aba) && flagsDrop.posicao !== 'B' && <FinderDrop flags={flagsDrop} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} />}
-      <div className="busc-var-nota"><Icon name="info" size={14} />{t(VARIANTES.find((v) => v.key === variante)!.chaveNota)}</div>
-
-      {mostrarChips ? (
-        <div className="busc-cats" role="tablist">
-          <CategoriaChip ativo={catSel === ''} onClick={() => { setCatSel(''); setPagina(1); }} total={listaBase.length}>{t('buscador.catTodas')}</CategoriaChip>
-          {chipsCategoria.map((c) => (
-            <CategoriaChip key={c.nome} ativo={catSel === c.nome} sem={c.nome === SEM_CATEGORIA} onClick={() => { setCatSel(c.nome); setPagina(1); }} total={c.total}>{c.nome}</CategoriaChip>
-          ))}
-        </div>
+      {modoLista ? (
+        <>
+          <div className="busc-secao-head" ref={topoLista}>
+            <div>
+              {secao !== null && <button type="button" className="busc-voltar" onClick={() => { setSecao(null); setPagina(1); }}><Icon name="chevron" size={13} />{t('buscador.voltarCamadas')}</button>}
+              <h3>{secao === SECAO_SUBINDO ? t('buscador.subindoAgora') : secao ?? t('buscador.resultados')}</h3>
+              <p className="hint">{t('buscador.produtosNaCategoria').replace('{n}', produtos.length.toLocaleString())}</p>
+            </div>
+          </div>
+          {produtos.length === 0 ? (
+            <div className="busc-vazio">{somenteFavoritos ? t('buscador.nenhumFavorito') : t('buscador.nenhumResultado')}</div>
+          ) : (
+            <div className="busc-grid">
+              {produtosDaPagina.map((p) => (
+                <ProdutoBuscaCard key={p.id} produto={p} favorito={favoritos.includes(p.id)} onAlternarFavorito={() => alternarFavorito(p.id)} onReportar={() => abrirReport(p)} />
+              ))}
+            </div>
+          )}
+          <Paginacao
+            pagina={paginaAtual}
+            totalPaginas={totalPaginas}
+            inicio={produtos.length === 0 ? 0 : inicio + 1}
+            fim={inicio + produtosDaPagina.length}
+            total={produtos.length}
+            onMudar={setPagina}
+          />
+        </>
       ) : (
-        <p className="hint busc-cats-dica">{t('buscador.catEscolhaMkt')}</p>
-      )}
-
-      <div className="busc-secao-head" ref={topoLista}>
-        <div>
-          <h3>{t('buscador.subindoAgora')}</h3>
-          <p className="hint">{t('buscador.produtosEmAlta').replace('{n}', produtos.length.toLocaleString())}</p>
-        </div>
-        <span className="busc-ver-todos">{t('buscador.verTodos')}</span>
-      </div>
-
-      {produtos.length === 0 ? (
-        <div className="busc-vazio">{somenteFavoritos ? t('buscador.nenhumFavorito') : t('buscador.nenhumResultado')}</div>
-      ) : variante === 'C' ? (
-        MARKETPLACES_BUSCA.map((m) => {
-          const doMarketplace = produtos.filter((p) => p.marketplace === m);
-          if (doMarketplace.length === 0) return null;
-          return (
-            <section key={m} className="busc-mkt-bloco">
-              <div className="busc-mkt-head">
-                <h4>{m} <span className="hint">· {doMarketplace.length} {t('buscador.catItens')}</span></h4>
-                <span className="busc-ver-todos">{t('buscador.verTodos')}</span>
+        <>
+          {subindo.length > 0 && (
+            <section className="busc-camada" ref={topoLista}>
+              <div className="busc-secao-head">
+                <div>
+                  <h3>{t('buscador.subindoAgora')}</h3>
+                  <p className="hint">{t('buscador.produtosEmAlta').replace('{n}', subindo.length.toLocaleString())}</p>
+                </div>
+                <button type="button" className="busc-ver-todos" onClick={() => { setSecao(SECAO_SUBINDO); setPagina(1); }}>{t('buscador.verTodos')}</button>
               </div>
-              <div className="busc-grid">
-                {doMarketplace.slice(0, ITENS_POR_BLOCO).map((p) => (
+              <div className="busc-carrossel">
+                {subindo.slice(0, ITENS_POR_CAMADA).map((p) => (
                   <ProdutoBuscaCard key={p.id} produto={p} favorito={favoritos.includes(p.id)} onAlternarFavorito={() => alternarFavorito(p.id)} onReportar={() => abrirReport(p)} />
                 ))}
               </div>
             </section>
-          );
-        })
-      ) : (
-        <div className="busc-grid">
-          {produtosDaPagina.map((p) => (
-            <ProdutoBuscaCard key={p.id} produto={p} favorito={favoritos.includes(p.id)} onAlternarFavorito={() => alternarFavorito(p.id)} onReportar={() => abrirReport(p)} />
+          )}
+          {abaTemDrop(aba) && flagsDrop.posicao !== 'B' && <FinderDrop flags={flagsDrop} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} />}
+          {camadas.map((c) => (
+            <section key={c.nome} className="busc-camada">
+              <div className="busc-secao-head">
+                <div>
+                  <h3>{c.nome}</h3>
+                  <p className="hint">{t('buscador.produtosNaCategoria').replace('{n}', c.total.toLocaleString())}</p>
+                </div>
+                <button type="button" className="busc-ver-todos" onClick={() => { setSecao(c.nome); setPagina(1); }}>{t('buscador.verTodos')}</button>
+              </div>
+              <div className="busc-carrossel">
+                {c.itens.slice(0, ITENS_POR_CAMADA).map((p) => (
+                  <ProdutoBuscaCard key={p.id} produto={p} favorito={favoritos.includes(p.id)} onAlternarFavorito={() => alternarFavorito(p.id)} onReportar={() => abrirReport(p)} />
+                ))}
+              </div>
+            </section>
           ))}
-        </div>
+          {camadas.length === 0 && subindo.length === 0 && !abaTemDrop(aba) && <div className="busc-vazio">{t('buscador.nenhumResultado')}</div>}
+        </>
       )}
-      {variante !== 'C' && <Paginacao
-        pagina={paginaAtual}
-        totalPaginas={totalPaginas}
-        inicio={produtos.length === 0 ? 0 : inicio + 1}
-        fim={inicio + produtosDaPagina.length}
-        total={produtos.length}
-        onMudar={setPagina}
-      />}
         </div>
         </div>
       )}
@@ -414,65 +381,6 @@ type Marca = 'ai' | 'flix';
 function Tab({ ativo, marca, onClick, children }: { ativo: boolean; marca?: Marca; onClick: () => void; children: React.ReactNode }) {
   const cls = 'busc-tab' + (marca ? ' busc-tab-' + marca : '') + (ativo ? ' active' : '');
   return <button type="button" className={cls} onClick={onClick}>{children}</button>;
-}
-
-function VitrineIntro({ marca }: { marca: Marca }) {
-  const { t } = useI18n();
-  const k = marca === 'ai' ? 'stlai' : 'flix';
-  return (
-    <div className={'busc-intro busc-marca-' + marca}>
-      <div className="busc-intro-icone"><Icon name={marca === 'ai' ? 'spark' : 'layers'} size={22} /></div>
-      <div className="busc-intro-texto">
-        <h2>{t(`buscador.${k}.titulo`)}</h2>
-        <p>{t(`buscador.${k}.desc`)}</p>
-      </div>
-      <div className="busc-intro-nota">
-        <div className="busc-intro-nota-titulo"><Icon name="info" size={14} />{t('buscador.comoOrdenamos')}</div>
-        <p>{t(`buscador.${k}.ordenaDesc`)}</p>
-      </div>
-    </div>
-  );
-}
-
-function VerTodosCard({ marca }: { marca: Marca }) {
-  const { t } = useI18n();
-  const k = marca === 'ai' ? 'stlai' : 'flix';
-  return (
-    <div className={'busc-drop-vertodos busc-marca-' + marca}>
-      <div className="busc-drop-vertodos-icone"><Icon name={marca === 'ai' ? 'spark' : 'layers'} size={24} /></div>
-      <strong>{t(`buscador.${k}.verTodos`)}</strong>
-      <span>{t(`buscador.${k}.verTodosDesc`)}</span>
-    </div>
-  );
-}
-
-function DropCard({ drop, marca }: { drop: DropVitrine; marca: Marca }) {
-  const { t } = useI18n();
-  const k = marca === 'ai' ? 'stlai' : 'flix';
-  return (
-    <div className={'busc-drop busc-marca-' + marca}>
-      <div className="busc-drop-imagem">
-        {drop.imagem ? <img src={drop.imagem} alt="" /> : <span className="busc-drop-emoji">{drop.emoji}</span>}
-        <span className="busc-drop-badge"><Icon name={marca === 'ai' ? 'spark' : 'layers'} size={14} />{t(`buscador.${k}.badge`)}</span>
-        <button type="button" className="busc-drop-fav" aria-label={t('buscador.favoritar')}><Icon name="heart" size={17} /></button>
-      </div>
-      <div className="busc-drop-nome" title={drop.nome}>{drop.nome}</div>
-      <div className="busc-drop-desc" title={drop.descricao}>{drop.descricao}</div>
-      <div className="busc-drop-metrica">
-        <Icon name="trend" size={13} />
-        {marca === 'ai' ? `${drop.metrica} ${t('buscador.vendasNicho')}` : `${drop.metrica} ${t('buscador.downloads')}`}
-      </div>
-      <button type="button" className="busc-drop-cta"><Icon name={marca === 'ai' ? 'spark' : 'download'} size={15} />{t(`buscador.${k}.cta`)}</button>
-    </div>
-  );
-}
-
-function CategoriaChip({ ativo, sem, total, onClick, children }: { ativo: boolean; sem?: boolean; total: number; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" role="tab" aria-selected={ativo} className={'busc-cat-chip' + (ativo ? ' active' : '') + (sem ? ' sem' : '')} onClick={onClick}>
-      {children}<span className="busc-cat-count">{total}</span>
-    </button>
-  );
 }
 
 function ProdutoBuscaCard({ produto, favorito, onAlternarFavorito, onReportar }: { produto: ProdutoBusca; favorito: boolean; onAlternarFavorito: () => void; onReportar: () => void }) {

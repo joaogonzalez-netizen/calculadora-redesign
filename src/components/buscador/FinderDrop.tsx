@@ -14,14 +14,13 @@ import {
   rastrearDrop,
   registrarPrevia,
   salvarFlagsDrop,
-  type AcaoDrop,
   type AcessoDrop,
   type CampoDrop,
   type EventoDrop,
   type FlagsDrop,
+  type PosicaoDrop,
   type Forma,
   type ModeloDrop,
-  type PosicaoDrop,
   type ProdutoDrop,
   type Textura,
 } from '../../lib/finderDrop';
@@ -46,7 +45,7 @@ interface Props {
 
 /** Bloco "Mais vendidos da semana · Drop STLFLIX". Mesmo conteúdo nas abas Todos, Mercado Livre e Shopee. */
 export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
-  const { t } = useI18n();
+  const { t, idioma } = useI18n();
   const [modal, setModal] = useState<Modal | null>(null);
   const [posAcao, setPosAcao] = useState<PosAcao | null>(null);
   const raiz = useRef<HTMLElement>(null);
@@ -147,8 +146,27 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
         </div>
       )}
 
-      <div className={'busc-dropflix-lista' + (flags.posicao === 'A2' ? ' carrossel' : '')}>
-        {DROP_ATUAL.map((m) => (
+      <div className={'busc-dropflix-lista' + (flags.posicao === 'A2' ? ' carrossel' : '') + (flags.posicao === 'C' ? ' compacta' : '')}>
+        {flags.posicao === 'B' ? DROP_ATUAL.map((m) => (
+          <button key={m.id} type="button" className="busc-dropflix-hero" onClick={() => verOpcoes(m)}>
+            <span className="busc-dropflix-hero-thumb">{m.emoji}<b>{t('drop.numero').replace('{n}', String(m.posicao))}</b></span>
+            <strong title={m.nome}>{m.nome}</strong>
+            <span className="busc-dropflix-hero-metricas">
+              <span><small>{t('drop.vendas')}</small>{valor(m.vendas, (v: number) => (v >= 1000 ? `+${Math.round(v / 1000)}${idioma === 'en' ? 'k' : ' mil'}` : `+${v}`))}</span>
+              <span><small>{t('drop.preco')}</small>{valor(m.preco, (v: number) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</span>
+              <span className="margem"><small>{t('drop.margem')}</small>{valor(m.margem, (v) => v + '%')}</span>
+            </span>
+            <span className="busc-dropflix-hero-cta">{t('drop.verOpcoes')}</span>
+          </button>
+        )) : flags.posicao === 'C' ? DROP_ATUAL.map((m) => (
+          <button key={m.id} type="button" className="busc-dropflix-mini" onClick={() => verOpcoes(m)}>
+            <span className="busc-dropflix-mini-thumb">{m.emoji}<b>#{m.posicao}</b></span>
+            <span className="busc-dropflix-mini-txt">
+              <strong title={m.nome}>{m.nome}</strong>
+              <em>{m.margem.valor === null ? '—' : m.margem.valor + '%'} {t('drop.margem').toLowerCase()}</em>
+            </span>
+          </button>
+        )) : DROP_ATUAL.map((m) => (
           <ModeloCard key={m.id} modelo={m} flags={flags} onBaixar={() => aoClicarCard(m, 'baixar')} onGerar={() => aoClicarCard(m, 'gerar')} onOpcoes={() => verOpcoes(m)} />
         ))}
       </div>
@@ -259,7 +277,7 @@ function ModeloCard({ modelo, flags, onBaixar, onGerar, onOpcoes }: { modelo: Mo
   );
 }
 
-function ModalBase({ titulo, onClose, largo, children }: { titulo: string; onClose: () => void; largo?: boolean; children: React.ReactNode }) {
+export function ModalBase({ titulo, onClose, largo, children }: { titulo: string; onClose: () => void; largo?: boolean; children: React.ReactNode }) {
   const { t } = useI18n();
   // Portal no body: a faixa lateral é sticky e cria um contexto de empilhamento que deixaria os cards da lista por cima do modal.
   return createPortal(
@@ -309,7 +327,7 @@ function Visualizador3D({ emoji }: { emoji: string }) {
   );
 }
 
-function GeradorIa({ modelo, temAcesso, onClose, onGerou, onPaywall, onConcluir }: { modelo: ModeloDrop; temAcesso: boolean; onClose: () => void; onGerou: () => void; onPaywall: () => void; onConcluir: () => void }) {
+export function GeradorIa({ modelo, temAcesso, creditos = CREDITOS_POR_GERACAO, onClose, onGerou, onPaywall, onConcluir }: { modelo: Pick<ModeloDrop, 'id' | 'nome' | 'emoji'>; temAcesso: boolean; creditos?: number; onClose: () => void; onGerou: () => void; onPaywall: () => void; onConcluir: () => void }) {
   const { t } = useI18n();
   const [textura, setTextura] = useState<Textura>('liso');
   const [forma, setForma] = useState<Forma>('original');
@@ -344,7 +362,7 @@ function GeradorIa({ modelo, temAcesso, onClose, onGerou, onPaywall, onConcluir 
           </label>
           <p className="hint">
             {temAcesso
-              ? t('drop.gerador.custo').replace('{n}', String(CREDITOS_POR_GERACAO))
+              ? t('drop.gerador.custo').replace('{n}', String(creditos))
               : t('drop.gerador.restantes').replace('{n}', String(Math.max(0, PREVIAS_GRATIS_POR_DIA - usadas)))}
           </p>
         </div>
@@ -376,12 +394,12 @@ export function DropFlagsPanel({ flags, onChange }: { flags: FlagsDrop; onChange
     </div>
   );
   return (
-    <div className="busc-dropflix-flags">
-      {grupo<PosicaoDrop>(t('drop.flag.posicao'), flags.posicao, [{ v: 'A', l: t('drop.flag.posA') }, { v: 'A2', l: t('drop.flag.posA2') }, { v: 'B', l: t('drop.flag.posB') }], (posicao) => set({ posicao }))}
-      {grupo<AcaoDrop>(t('drop.flag.acao'), flags.acao, [{ v: 'botoes', l: t('drop.flag.acaoBotoes') }, { v: 'painel', l: t('drop.flag.acaoPainel') }], (acao) => set({ acao }))}
+    <details className="busc-dropflix-flags">
+      <summary>{t('drop.flag.teste')}</summary>
+      {grupo<PosicaoDrop>(t('drop.flag.posicao'), flags.posicao, [{ v: 'C', l: t('drop.flag.posC') }, { v: 'B', l: t('drop.flag.posB') }], (posicao) => set({ posicao }))}
       {grupo<AcessoDrop>(t('drop.flag.acesso'), flags.acesso, [{ v: 'degustacao', l: t('drop.flag.acessoDegust') }, { v: 'produto', l: t('drop.flag.acessoProduto') }], (acesso) => set({ acesso }))}
       <label className="busc-dropflix-flag-check"><input type="checkbox" checked={flags.temFlix} onChange={(e) => set({ temFlix: e.target.checked })} /> {t('drop.flag.temFlix')}</label>
       <label className="busc-dropflix-flag-check"><input type="checkbox" checked={flags.temIa} onChange={(e) => set({ temIa: e.target.checked })} /> {t('drop.flag.temIa')}</label>
-    </div>
+    </details>
   );
 }

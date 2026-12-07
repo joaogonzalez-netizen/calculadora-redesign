@@ -6,7 +6,7 @@ import type { ProdutoBusca } from './buscadorMock';
 import { CATEGORIAS_FINDER, sugerirCategorias } from './finderReports';
 
 export type MarketplaceBusca = ProdutoBusca['marketplace'];
-export const MARKETPLACES_BUSCA: MarketplaceBusca[] = ['Mercado Livre', 'Shopee', 'Etsy'];
+export const MARKETPLACES_BUSCA: MarketplaceBusca[] = ['Shopee', 'Mercado Livre', 'Etsy'];
 export const SEM_CATEGORIA = '(sem categoria)';
 
 type CategoriaFinder = (typeof CATEGORIAS_FINDER)[number];

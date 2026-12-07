@@ -45,7 +45,7 @@ export const PRODUTOS_BUSCA: Omit<ProdutoBusca, 'vendas30d'>[] = [
   { id: 'b1', nome: 'Kit 3 Mini Vasinhos com Planta Artificial Decorativo', imagem: '🪴', foto: foto1, precoAtual: 24.90, precoOriginal: 34.90, descontoPct: 29, vendas: 1284, marketplace: 'Mercado Livre', paisBandeira: '🇧🇷', diasNoAr: 5 },
   { id: 'b2', nome: 'Porta Pincéis e Caneta Giratório Organizador de Mesa', imagem: '🖌️', foto: foto3, precoAtual: 39.90, vendas: 742, marketplace: 'Shopee', paisBandeira: '🇧🇷', diasNoAr: 18 },
   { id: 'b3', nome: 'Kit 2 Vasos Decorativos em Espiral Modernos', imagem: '🏺', foto: foto4, precoAtual: 54.90, precoOriginal: 69.90, descontoPct: 21, vendas: 2109, marketplace: 'Mercado Livre', paisBandeira: '🇧🇷', diasNoAr: 64 },
-  { id: 'b4', nome: 'Kit 4 Mini Vasinhos Decorativos com Planta Artificial', imagem: '⏰', foto: foto2, precoAtual: 89.90, precoOriginal: 119.90, descontoPct: 25, vendas: 561, marketplace: 'Etsy', paisBandeira: '🇧🇷', diasNoAr: 9 },
+  { id: 'b4', nome: 'Kit 4 Mini Vasinhos Decorativos com Planta Artificial', imagem: '⏰', foto: foto2, precoAtual: 89.90, precoOriginal: 119.90, descontoPct: 25, vendas: 561, marketplace: 'Etsy', paisBandeira: '🇧🇷', diasNoAr: 120 },
   { id: 'b5', nome: 'Trio de Vasos Cachepot Decorativo Riscado 3 Unidades', imagem: '🪥', foto: foto5, precoAtual: 29.90, vendas: 398, marketplace: 'Mercado Livre', paisBandeira: '🇧🇷', diasNoAr: 120 },
   { id: 'b6', nome: 'Luminária Lanterna Mini Estante Library com LED', imagem: '🌙', foto: foto13, precoAtual: 74.90, precoOriginal: 99.90, descontoPct: 25, vendas: 1830, marketplace: 'Shopee', paisBandeira: '🇧🇷', diasNoAr: 27 },
   { id: 'b7', nome: 'Estátua Sentada Grim Reaper para Estante e Prateleira', imagem: '🎮', foto: foto9, precoAtual: 34.90, vendas: 276, marketplace: 'Mercado Livre', paisBandeira: '🇧🇷', diasNoAr: 3 },
@@ -53,10 +53,10 @@ export const PRODUTOS_BUSCA: Omit<ProdutoBusca, 'vendas30d'>[] = [
   { id: 'b9', nome: 'Porta Caneta e Lápis Divertido para Escritório', imagem: '📱', foto: foto15, precoAtual: 49.90, vendas: 1502, marketplace: 'Mercado Livre', paisBandeira: '🇧🇷', diasNoAr: 45 },
   { id: 'b10', nome: 'Estante Caixão Gótica para Porta Joias e Decoração', imagem: '💍', foto: foto12, precoAtual: 64.90, precoOriginal: 84.90, descontoPct: 24, vendas: 421, marketplace: 'Shopee', paisBandeira: '🇧🇷', diasNoAr: 14 },
   { id: 'b11', nome: 'Lesma Articulada Fidget Brinquedo 3D Colorido', imagem: '🔑', foto: foto6, precoAtual: 19.90, vendas: 3187, marketplace: 'Mercado Livre', paisBandeira: '🇧🇷', diasNoAr: 82 },
-  { id: 'b12', nome: 'Miniaturas de Taverna para RPG e Jogos de Mesa', imagem: '⚙️', foto: foto8, precoAtual: 59.90, precoOriginal: 79.90, descontoPct: 25, vendas: 687, marketplace: 'Etsy', paisBandeira: '🇧🇷', diasNoAr: 6 },
+  { id: 'b12', nome: 'Miniaturas de Taverna para RPG e Jogos de Mesa', imagem: '⚙️', foto: foto8, precoAtual: 59.90, precoOriginal: 79.90, descontoPct: 25, vendas: 687, marketplace: 'Etsy', paisBandeira: '🇧🇷', diasNoAr: 150 },
   { id: 'b13', nome: 'Copo Flutuante de Café Derramando Decorativo', imagem: '🔌', foto: foto11, precoAtual: 27.90, vendas: 512, marketplace: 'Mercado Livre', paisBandeira: '🇧🇷', diasNoAr: 150 },
   { id: 'b14', nome: 'Concha Mística Roxa Decoração de Mesa', imagem: '🌱', foto: foto7, precoAtual: 47.90, precoOriginal: 62.90, descontoPct: 24, vendas: 1096, marketplace: 'Shopee', paisBandeira: '🇧🇷', diasNoAr: 33 },
-  { id: 'b15', nome: 'Besta Medieval Porta Dados com Nome Personalizado', imagem: '🏹', foto: foto10, precoAtual: 32.90, precoOriginal: 44.90, descontoPct: 27, vendas: 640, marketplace: 'Etsy', paisBandeira: '🇧🇷', diasNoAr: 33 },
+  { id: 'b15', nome: 'Besta Medieval Porta Dados com Nome Personalizado', imagem: '🏹', foto: foto10, precoAtual: 32.90, precoOriginal: 44.90, descontoPct: 27, vendas: 640, marketplace: 'Etsy', paisBandeira: '🇧🇷', diasNoAr: 200 },
 ];
 
 /** Vitrines "Personalizáveis" (STLAI) e "Modelos STLFLIX". Só o primeiro card

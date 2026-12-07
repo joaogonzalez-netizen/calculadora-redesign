@@ -1,0 +1,80 @@
+// Faixas de modelos das abas "Modelos STLFLIX" (já calculados) e "Personalizáveis" (STLIA) do Finder.
+// Protótipo sem backend: dados de exemplo; "histórico" grava na mesma chave da Calculadora.
+import type { HistoricoEntry } from '../types';
+import { getHistorico, saveHistoricoArr } from './storage';
+
+export interface ModeloFlix {
+  id: string;
+  nome: string;
+  /** Número do modelo na STLFLIX (exibido como "STL #92"). */
+  codigo: string;
+  emoji: string;
+  /** Texto exibido e valores numéricos usados para criar o cálculo no histórico. */
+  tempo: string;
+  tempoH: number;
+  gramas: number;
+  tamanhoCm: number;
+  tamanhoRotulo: 'altura' | 'comprimento';
+}
+
+/** Medidos numa Bambu Lab A1, bico 0,4 mm (perfil STLFLIX). Exemplos do mock de design. */
+export const MODELOS_FLIX: ModeloFlix[] = [
+  { id: 'octo', nome: 'Bordeaux, The Octopus Wine Holder', codigo: '92', emoji: '🐙', tempo: '72h', tempoH: 72, gramas: 350, tamanhoCm: 21, tamanhoRotulo: 'altura' },
+  { id: 'trex', nome: 'Skeleton T-Rex', codigo: '3443', emoji: '🦖', tempo: '1h26', tempoH: 1.43, gramas: 17, tamanhoCm: 4, tamanhoRotulo: 'altura' },
+  { id: 'ray', nome: 'Ray, the Manta Ray', codigo: '1514', emoji: '🐟', tempo: '28h34', tempoH: 28.57, gramas: 330, tamanhoCm: 16, tamanhoRotulo: 'comprimento' },
+  { id: 'owl', nome: 'Night Owl Wall Light', codigo: '828', emoji: '🦉', tempo: '23h37', tempoH: 23.62, gramas: 270, tamanhoCm: 12.3, tamanhoRotulo: 'altura' },
+  { id: 'jesus', nome: 'Mini Jesus - Companheiro de Monitor', codigo: '4638', emoji: '🕊️', tempo: '39 min', tempoH: 0.65, gramas: 4, tamanhoCm: 3, tamanhoRotulo: 'altura' },
+];
+
+export interface ModeloIa {
+  id: string;
+  nome: string;
+  emoji: string;
+  /** Chave i18n do que o seller envia para personalizar. */
+  entradaKey: string;
+  /** Tempo médio de geração, em minutos. */
+  minutos: number;
+  creditos: number;
+  /** Vendas no nicho, já formatado. */
+  vendas: string;
+}
+
+export const MODELOS_IA: ModeloIa[] = [
+  { id: 'ia1', nome: 'Enfeites da Família', emoji: '🎄', entradaKey: 'modelos.entrada.foto', minutos: 3, creditos: 5, vendas: '1,1 mil' },
+  { id: 'ia2', nome: 'Chaveiro com Nome', emoji: '🔑', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '3,2 mil' },
+  { id: 'ia3', nome: 'Luminária com Foto', emoji: '💡', entradaKey: 'modelos.entrada.foto', minutos: 4, creditos: 6, vendas: '860' },
+  { id: 'ia4', nome: 'Topo de Bolo Personalizado', emoji: '🎂', entradaKey: 'modelos.entrada.texto', minutos: 2, creditos: 4, vendas: '540' },
+  { id: 'ia5', nome: 'Placa de Porta com Nome', emoji: '🚪', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '720' },
+];
+
+const MARCA_FLIX = 'stlflix:';
+
+export function modelosFlixNoHistorico(): Set<string> {
+  const ids = new Set<string>();
+  for (const h of getHistorico()) if (h.stlLink.startsWith(MARCA_FLIX)) ids.add(h.stlLink.slice(MARCA_FLIX.length));
+  return ids;
+}
+
+/** Cria o cálculo no histórico com tempo, peso e tamanho do perfil STLFLIX. O seller ajusta o preço depois. */
+export function alternarModeloFlixNoHistorico(m: ModeloFlix): boolean {
+  const marca = MARCA_FLIX + m.id;
+  const atual = getHistorico();
+  if (atual.some((h) => h.stlLink === marca)) {
+    saveHistoricoArr(atual.filter((h) => h.stlLink !== marca));
+    return false;
+  }
+  const precoKg = 75;
+  const custoKwh = 0.22;
+  const custoUnit = Math.round((m.gramas * (precoKg / 1000) + m.tempoH * 0.12 * custoKwh * 10) * 100) / 100;
+  const preco = Math.round((custoUnit / 0.6) * 100) / 100;
+  const entrada: HistoricoEntry = {
+    id: Date.now(), nome: `${m.nome} (STL #${m.codigo})`, marketplace: 'Mercado Livre',
+    custoUnit, precoConsumidor: preco, precoVarejo: custoUnit, lucroBruto: Math.round((preco - custoUnit) * 100) / 100,
+    lucroLiquido: Math.round((preco - custoUnit) * 100) / 100, margem: 40, potMensal: 0, taxaFalha: 2, custoKwh, peso: m.gramas,
+    filamentoItems: [{ id: 'flix_' + m.id, nome: 'STLFlix PLA', cor: '', precoKg, pesoG: m.gramas }],
+    tempoH: m.tempoH, qtd: 1, imposto: 0, modoPrec: 'margem', margemDesejada: 40, precoVenda: preco,
+    stlLink: marca, concorrenteLink: '', anuncioLink: '', comPromo: false, descontoPromo: 10,
+  };
+  saveHistoricoArr([entrada, ...atual]);
+  return true;
+}

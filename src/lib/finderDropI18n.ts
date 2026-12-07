@@ -2,7 +2,7 @@
 type Dic = Record<string, string>;
 
 export const DROP_PT: Dic = {
-  'drop.titulo': 'Mais vendidos da semana · Drop STLFLIX',
+  'drop.titulo': 'Mais vendidos nos marketplaces, modelos STLFLIX',
   'drop.subtitulo': 'Modelos curados pela STLFLIX. Baixe o arquivo pronto ou gere a sua versão no STLIA e crie o anúncio em seguida.',
   'drop.chipModelos': '{n} modelos',
   'drop.chipAtualizado': 'Atualizado toda {dia}',
@@ -70,10 +70,15 @@ export const DROP_PT: Dic = {
   'drop.flag.temIa': 'Tenho acesso ao STLIA',
   'gerador.dropBannerTitulo': 'Anúncio a partir de um modelo do Drop STLFLIX',
   'gerador.dropBannerDesc': 'O nome do modelo já veio preenchido. Envie as fotos da sua peça impressa e revise cada etapa.',
+  'drop.flag.teste': 'Simular cenário (teste)',
+  'drop.flag.posC': 'Faixa compacta',
+  'buscador.voltarCamadas': 'Voltar às camadas',
+  'buscador.resultados': 'Resultados',
+  'drop.numero': 'Nº {n}',
 };
 
 export const DROP_EN: Dic = {
-  'drop.titulo': 'Best sellers of the week · STLFLIX Drop',
+  'drop.titulo': 'Best sellers on marketplaces, STLFLIX models',
   'drop.subtitulo': 'Models curated by STLFLIX. Download the ready file or generate your own version on STLIA, then create the listing.',
   'drop.chipModelos': '{n} models',
   'drop.chipAtualizado': 'Updated every {dia}',
@@ -141,10 +146,15 @@ export const DROP_EN: Dic = {
   'drop.flag.temIa': 'I have STLIA access',
   'gerador.dropBannerTitulo': 'Listing from a STLFLIX Drop model',
   'gerador.dropBannerDesc': 'The model name is already filled in. Upload photos of your printed piece and review each step.',
+  'drop.flag.teste': 'Simulate scenario (test)',
+  'drop.flag.posC': 'Compact strip',
+  'buscador.voltarCamadas': 'Back to sections',
+  'buscador.resultados': 'Results',
+  'drop.numero': 'No. {n}',
 };
 
 export const DROP_ES: Dic = {
-  'drop.titulo': 'Más vendidos de la semana · Drop STLFLIX',
+  'drop.titulo': 'Más vendidos en los marketplaces, modelos STLFLIX',
   'drop.subtitulo': 'Modelos curados por STLFLIX. Descarga el archivo listo o genera tu propia versión en STLIA y crea el anuncio.',
   'drop.chipModelos': '{n} modelos',
   'drop.chipAtualizado': 'Actualizado cada {dia}',
@@ -212,4 +222,9 @@ export const DROP_ES: Dic = {
   'drop.flag.temIa': 'Tengo acceso a STLIA',
   'gerador.dropBannerTitulo': 'Anuncio a partir de un modelo del Drop STLFLIX',
   'gerador.dropBannerDesc': 'El nombre del modelo ya viene completado. Sube las fotos de tu pieza impresa y revisa cada paso.',
+  'drop.flag.teste': 'Simular escenario (prueba)',
+  'drop.flag.posC': 'Franja compacta',
+  'buscador.voltarCamadas': 'Volver a las secciones',
+  'buscador.resultados': 'Resultados',
+  'drop.numero': 'Nº {n}',
 };

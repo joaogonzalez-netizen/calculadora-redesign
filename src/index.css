@@ -75,7 +75,7 @@
 }
 :root[data-theme="dark"] .app-header-bar img:not(.app-header-logo){filter:invert(1) hue-rotate(180deg);}
 :root[data-theme="dark"] .app-header-logo{filter:brightness(0) invert(1);}
-:root[data-theme="dark"] .busc-marca-ai{--m:#a78bfa;--m-dark:#c4b5fd;--m-bg:#1d1730;--m-line:#3b2d66;--m-tint:#261d42;--m-ink:#ede9fe;--m-img:#3b2d66;}
+:root[data-theme="dark"] .busc-marca-ai,:root[data-theme="dark"] .busc-marca-ia{--m:#a78bfa;--m-dark:#c4b5fd;--m-bg:#1d1730;--m-line:#3b2d66;--m-tint:#261d42;--m-ink:#ede9fe;--m-img:#3b2d66;}
 :root[data-theme="dark"] .busc-marca-flix{--m:#60a5fa;--m-dark:#93c5fd;--m-bg:#111c33;--m-line:#25417a;--m-tint:#16264a;--m-ink:#dbeafe;--m-img:#25417a;}
 :root[data-theme="dark"] .busc-tab-ai.active,:root[data-theme="dark"] .busc-tab-flix.active{color:#0e1112;}
 :root[data-theme="dark"] .busc-drop-cta:hover,:root[data-theme="dark"] .busc-drop:hover .busc-drop-cta{color:#0e1112;}
@@ -2912,7 +2912,7 @@ a.eco-pill:hover{border-color:rgba(52,52,52,.45);}
 @media (max-width:1100px){ :root{--header-h:64px;} .app-header-bar{padding:0 20px;} .header-loja,.header-cursos{display:none;} }
 
 /* Vitrines Personalizáveis (STLAI, roxo) e Drops STLFLIX (azul). */
-.busc-marca-ai{--m:#7c3aed;--m-dark:#5b21b6;--m-bg:#faf7ff;--m-line:#e4d7fd;--m-tint:#f3eefe;--m-ink:#2e1065;--m-img:#d9c8fb;}
+.busc-marca-ai,.busc-marca-ia{--m:#7c3aed;--m-dark:#5b21b6;--m-bg:#faf7ff;--m-line:#e4d7fd;--m-tint:#f3eefe;--m-ink:#2e1065;--m-img:#d9c8fb;}
 .busc-marca-flix{--m:#2563eb;--m-dark:#1e40af;--m-bg:#f5f9ff;--m-line:#cfe0fd;--m-tint:#eaf2ff;--m-ink:#10285c;--m-img:#bcd3fb;}
 .busc-tab{font-family:inherit;cursor:pointer;}
 .busc-tab-ai.active{background:#7c3aed;border-color:#7c3aed;}
@@ -3254,7 +3254,9 @@ a.eco-pill:hover{border-color:rgba(52,52,52,.45);}
 
 /* Finder · Drop STLFLIX */
 .busc-drop-flags-row{margin:0 0 14px;}
-.busc-dropflix-flags{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 14px;border:1px dashed var(--border-strong);border-radius:var(--radius-m);background:var(--surface-2,var(--bg));}
+.busc-dropflix-flags summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--text-2);}
+.busc-dropflix-flags[open]>*:not(summary){margin-top:10px;}
+.busc-dropflix-flags{display:block;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 14px;border:1px dashed var(--border-strong);border-radius:var(--radius-m);background:var(--surface-2,var(--bg));}
 .busc-dropflix-flags .cluster-modo-row{margin:0;}
 .busc-dropflix-flags .hint,.busc-dropflix-flags .cluster-modo-toggle button{white-space:nowrap;}
 .busc-dropflix-flag-check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2);}
@@ -3391,3 +3393,95 @@ a.eco-pill:hover{border-color:rgba(52,52,52,.45);}
 .vincular-anuncio__lista button:hover{border-color:var(--primary-dark);background:var(--primary-tint);}
 .vincular-anuncio__lista span{font-size:12px;color:var(--text-2);}
 .vincular-anuncio__vazio{padding:12px;text-align:center;}
+
+.busc-dropflix-C{padding:12px 14px;}
+.busc-dropflix-C .busc-dropflix-sub{display:none;}
+.busc-dropflix-C .busc-dropflix-head{margin-bottom:10px;}
+.busc-dropflix-C .busc-dropflix-titulo h3{font-size:15px;}
+.busc-dropflix-lista.compacta{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;}
+.busc-dropflix-mini{flex:0 0 220px;display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--m-line);border-radius:12px;background:var(--surface);color:var(--text-1);text-align:left;cursor:pointer;font-family:inherit;scroll-snap-align:start;}
+.busc-dropflix-mini:hover{border-color:var(--m);}
+.busc-dropflix-mini-thumb{position:relative;flex:0 0 52px;height:52px;border-radius:9px;background:var(--m-tint);display:flex;align-items:center;justify-content:center;font-size:26px;}
+.busc-dropflix-mini-thumb b{position:absolute;top:-5px;left:-5px;background:var(--m);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;}
+.busc-dropflix-mini-txt{display:flex;flex-direction:column;min-width:0;}
+.busc-dropflix-mini-txt strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.busc-dropflix-mini-txt em{font-style:normal;font-size:12px;font-weight:700;color:var(--primary-dark,#15803d);}
+
+/* Finder em camadas (carrosséis por categoria) */
+.busc-camada{margin-bottom:30px;}
+.busc-camada .busc-secao-head{margin-bottom:12px;}
+.busc-carrossel{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-width:thin;}
+.busc-carrossel .busc-card{scroll-snap-align:start;}
+button.busc-ver-todos{background:none;border:none;padding:0;cursor:pointer;font-family:inherit;}
+button.busc-ver-todos:hover{text-decoration:underline;}
+.busc-voltar{display:inline-flex;align-items:center;gap:4px;margin-bottom:6px;background:none;border:none;padding:0;color:var(--primary-dark);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.busc-voltar svg{transform:none;}
+
+/* Drop · visão lateral (ranking compacto, cabe na tela com o rail sticky) */
+.busc-dropflix-B{padding:14px;}
+.busc-dropflix-B .busc-dropflix-sub{display:none;}
+.busc-dropflix-B .busc-dropflix-titulo h3{font-size:15px;}
+.busc-dropflix-B .busc-dropflix-head{margin-bottom:8px;}
+.busc-dropflix-B .busc-dropflix-lista{display:flex;flex-direction:column;gap:6px;}
+.busc-dropflix-rank{display:flex;align-items:center;gap:10px;padding:7px 8px;border:1px solid var(--m-line);border-radius:12px;background:var(--surface);color:var(--text-1);text-align:left;cursor:pointer;font-family:inherit;}
+.busc-dropflix-rank:hover{border-color:var(--m);}
+.busc-dropflix-rank-n{flex:0 0 20px;font-size:13px;color:var(--m-dark);text-align:center;}
+.busc-dropflix-rank-thumb{flex:0 0 40px;height:40px;border-radius:9px;background:var(--m-tint);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.busc-dropflix-rank-txt{display:flex;flex-direction:column;min-width:0;flex:1;}
+.busc-dropflix-rank-txt strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.busc-dropflix-rank-txt em{font-style:normal;font-size:12px;color:var(--text-2);}
+.busc-dropflix-rank svg{color:var(--text-3,#6b7270);transform:rotate(180deg);}
+
+/* Visão lateral destacada: #1 em card grande + ranking com margem em pílula */
+.busc-dropflix-B{padding:16px;border-width:2px;box-shadow:0 6px 22px rgba(37,99,235,.12);}
+.busc-dropflix-B .busc-dropflix-titulo h3{font-size:16px;}
+.busc-dropflix-hero{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid var(--m);border-radius:14px;background:var(--surface);color:var(--text-1);text-align:left;cursor:pointer;font-family:inherit;margin-bottom:4px;}
+.busc-dropflix-hero:hover{box-shadow:0 4px 14px rgba(37,99,235,.2);}
+.busc-dropflix-hero-thumb{position:relative;height:96px;border-radius:10px;background:var(--m-tint);display:flex;align-items:center;justify-content:center;font-size:48px;}
+.busc-dropflix-hero-thumb b{position:absolute;top:8px;left:8px;background:var(--m);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;}
+.busc-dropflix-hero strong{font-size:15px;}
+.busc-dropflix-hero-metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:14px;font-weight:700;}
+.busc-dropflix-hero-metricas small{display:block;font-size:10.5px;font-weight:500;color:var(--text-3,#6b7270);}
+.busc-dropflix-hero-metricas .margem{color:var(--primary-dark,#15803d);}
+.busc-dropflix-hero-cta{text-align:center;background:var(--m);color:#fff;border-radius:9px;padding:8px;font-size:13px;font-weight:700;}
+.busc-dropflix-rank-margem{flex:0 0 auto;background:var(--primary-tint,#e8f5ec);color:var(--primary-dark,#15803d);font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;}
+
+/* Visão lateral: todos os 6 modelos em card; o rail rola por dentro quando passa da altura da tela */
+.busc-drop-aside .busc-dropflix-B{max-height:calc(100vh - 32px);overflow-y:auto;}
+.busc-dropflix-B .busc-dropflix-lista{gap:12px;}
+.busc-dropflix-B .busc-dropflix-hero{margin-bottom:0;}
+.busc-dropflix-B .busc-dropflix-hero-thumb{height:84px;font-size:42px;}
+
+/* Cards de produto sem caixa: só imagem, nome, preço e chips (como no Finder original) */
+.busc-card{background:transparent;border:none;border-radius:0;padding:0;}
+.busc-card-body{padding:11px 0 0;}
+
+/* Faixas "Modelos STLFLIX já calculados" e "Personalizáveis" (STLIA) */
+.busc-modelos{border:1px solid var(--m-line);background:var(--m-bg);border-radius:20px;padding:24px 26px;margin:6px 0 22px;color:var(--m-ink);}
+.busc-modelos-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px;}
+.busc-modelos-texto{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:720px;}
+.busc-modelos-selos{display:flex;align-items:center;gap:10px;}
+.busc-modelos-badge{background:var(--m);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:6px;}
+.busc-modelos-da{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--m-dark);}
+.busc-modelos h2{margin:0;font-size:22px;font-weight:800;color:var(--text-1);}
+.busc-modelos-texto p{margin:0;font-size:14px;line-height:1.5;color:var(--text-2);}
+.busc-modelos-mais{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:44px;padding:0 20px;border-radius:10px;background:var(--m);color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;}
+.busc-modelos-mais svg{transform:rotate(180deg);}
+.busc-modelos-mais:hover{filter:brightness(1.1);}
+.busc-modelos-aviso{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--primary-tint,#e8f5ec);color:var(--primary-dark,#15803d);font-size:13.5px;font-weight:600;}
+.busc-modelos-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.busc-modelo{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--m-line);border-radius:14px;overflow:hidden;min-width:0;}
+.busc-modelo-img{height:150px;background:var(--m-tint);display:flex;align-items:center;justify-content:center;font-size:64px;}
+.busc-modelo-corpo{display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;flex:1 1 auto;}
+.busc-modelo-corpo h3{margin:0;font-size:14px;font-weight:700;line-height:1.3;min-height:36px;color:var(--text-1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.busc-modelo-sub{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-3,#6b7270);margin-top:-6px;}
+.busc-modelo-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.busc-modelo-stat{display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:8px;background:var(--m-tint);min-width:0;}
+.busc-modelo-stat span{font-size:10px;color:var(--text-3,#6b7270);}
+.busc-modelo-stat b{font-size:11px;font-weight:700;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.busc-modelo-cta{margin-top:auto;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:999px;border:0;background:var(--primary-fill);color:#fff;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;}
+.busc-modelo-cta.feito{background:transparent;border:1.5px solid var(--primary);color:var(--primary);}
+.busc-modelo-cta.ia{background:var(--m);color:#fff;}
+.busc-modelo-cta:hover{background:var(--primary-fill-dark);}
+.busc-modelo-cta.ia:hover{background:var(--m-dark);}
+.busc-modelo-cta.feito:hover{background:var(--primary-tint);}

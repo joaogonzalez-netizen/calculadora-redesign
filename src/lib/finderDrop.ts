@@ -6,7 +6,7 @@
 //  - flags e acesso vêm do serviço de feature flags / plano do seller.
 import { readJson, writeJson } from './storage';
 
-export type PosicaoDrop = 'A' | 'A2' | 'B';
+export type PosicaoDrop = 'A' | 'A2' | 'B' | 'C';
 export type AcaoDrop = 'botoes' | 'painel';
 export type AcessoDrop = 'degustacao' | 'produto';
 export type ProdutoDrop = 'flix' | 'ia';
@@ -20,10 +20,10 @@ export interface FlagsDrop {
   temIa: boolean;
 }
 
-export const FLAGS_DROP_PADRAO: FlagsDrop = { posicao: 'A', acao: 'botoes', acesso: 'degustacao', temFlix: false, temIa: false };
-export const FLAGS_DROP_KEY = 'stlseller_finder_drop_flags';
+export const FLAGS_DROP_PADRAO: FlagsDrop = { posicao: 'C', acao: 'painel', acesso: 'degustacao', temFlix: false, temIa: false };
+export const FLAGS_DROP_KEY = 'stlseller_finder_drop_flags_v3';
 
-const POSICOES: PosicaoDrop[] = ['A', 'A2', 'B'];
+const POSICOES: PosicaoDrop[] = ['A', 'A2', 'B', 'C'];
 const ACOES: AcaoDrop[] = ['botoes', 'painel'];
 const ACESSOS: AcessoDrop[] = ['degustacao', 'produto'];
 
@@ -147,5 +147,5 @@ export function rastrearDrop(evento: EventoDrop, flags: FlagsDrop, extra: Record
   if (import.meta.env.DEV) console.info('[finder-drop]', evento, props);
 }
 
-/** O bloco aparece nas abas Todos, Mercado Livre e Shopee (mesmo conteúdo). */
-export const abaTemDrop = (aba: string) => ['todos', 'ml', 'shopee'].includes(aba);
+/** O bloco aparece em todas as abas de marketplace (mesmo conteúdo), menos nas vitrines Personalizáveis e Modelos STLFLIX. */
+export const abaTemDrop = (aba: string) => ['todos', 'shopee', 'ml', 'mlar', 'etsy'].includes(aba);
