@@ -10,7 +10,8 @@ import InfoDot from '../components/InfoDot';
 import Paginacao from '../components/buscador/Paginacao';
 import FinderDrop, { DropFlagsPanel } from '../components/buscador/FinderDrop';
 import ModelosStrip from '../components/buscador/ModelosStrip';
-import { abaTemDrop, lerFlagsDrop, type FlagsDrop, type ModeloDrop } from '../lib/finderDrop';
+import DropsBackoffice from '../components/buscador/DropsBackoffice';
+import { abaTemDrop, lerDrops, lerFlagsDrop, type FlagsDrop, type ModeloDrop } from '../lib/finderDrop';
 import { PAGINA_TAM, limitarPagina } from '../lib/paginacao';
 import { MARKETPLACES_BUSCA, SEM_CATEGORIA, categoriaNativa, contarCategorias, type MarketplaceBusca } from '../lib/finderCategorias';
 
@@ -57,6 +58,8 @@ interface Props {
 export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props) {
   const { t } = useI18n();
   const [flagsDrop, setFlagsDrop] = useState<FlagsDrop>(lerFlagsDrop);
+  const [drops, setDrops] = useState(lerDrops);
+  const [backofficeAberto, setBackofficeAberto] = useState(false);
   const [busca, setBusca] = useState(() => lerUrl().busca);
   const [favoritos, setFavoritos] = useState<string[]>(() => readJson(BUSCADOR_FAVORITOS_KEY, []));
   const [somenteFavoritos, setSomenteFavoritos] = useState(false);
@@ -243,7 +246,8 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
         <span className="pill-btn busc-stl-link">{t('buscador.buscadorStls')}</span>
       </div>
 
-      {abaTemDrop(aba) && <div className="busc-drop-flags-row"><DropFlagsPanel flags={flagsDrop} onChange={setFlagsDrop} /></div>}
+      {abaTemDrop(aba) && <div className="busc-drop-flags-row"><DropFlagsPanel flags={flagsDrop} onChange={setFlagsDrop} onBackoffice={() => setBackofficeAberto(true)} /></div>}
+      {backofficeAberto && <DropsBackoffice onClose={() => setBackofficeAberto(false)} onSalvou={() => setDrops(lerDrops())} />}
 
       <div className="busc-filters-row">
         <div className="cl-search busc-search">
@@ -291,7 +295,7 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
       {!vitrine && (
         <div className={'busc-com-drop' + (flagsDrop.posicao === 'B' && abaTemDrop(aba) ? ' lateral' : '')}>
         {abaTemDrop(aba) && flagsDrop.posicao === 'B' && (
-          <aside className="busc-drop-aside"><FinderDrop flags={flagsDrop} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} /></aside>
+          <aside className="busc-drop-aside"><FinderDrop flags={flagsDrop} drops={drops} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} /></aside>
         )}
         <div className="busc-com-drop-lista">
       {modoLista ? (
@@ -339,7 +343,7 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
               </div>
             </section>
           )}
-          {abaTemDrop(aba) && flagsDrop.posicao !== 'B' && <FinderDrop flags={flagsDrop} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} />}
+          {abaTemDrop(aba) && flagsDrop.posicao !== 'B' && <FinderDrop flags={flagsDrop} drops={drops} aba={aba} onCriarAnuncio={onCriarAnuncioDrop} />}
           {camadas.map((c) => (
             <section key={c.nome} className="busc-camada">
               <div className="busc-secao-head">
