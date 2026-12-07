@@ -5,7 +5,6 @@ import Icon from '../Icon';
 import CarrosselDrop from './CarrosselDrop';
 import {
   CREDITOS_POR_GERACAO,
-  DROP_ATUALIZADO_DIA,
   DROP_ATUAL,
   FORMAS,
   PREVIAS_GRATIS_POR_DIA,
@@ -122,10 +121,6 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
         <div className="busc-dropflix-titulo">
           <span className="busc-dropflix-icone"><Icon name="layers" size={18} /></span>
           <h3>{t('drop.titulo')}</h3>
-        </div>
-        <div className="busc-dropflix-chips">
-          <span className="busc-dropflix-chip">{t('drop.chipModelos').replace('{n}', String(DROP_ATUAL.length))}</span>
-          <span className="busc-dropflix-chip"><Icon name="clock" size={12} />{t('drop.chipAtualizado').replace('{dia}', t('drop.dia.' + DROP_ATUALIZADO_DIA))}</span>
         </div>
       </header>
       <p className="busc-dropflix-sub">{t('drop.subtitulo')}</p>
