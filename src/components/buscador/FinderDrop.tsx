@@ -14,11 +14,9 @@ import {
   rastrearDrop,
   registrarPrevia,
   salvarFlagsDrop,
-  type AcessoDrop,
   type CampoDrop,
   type EventoDrop,
   type FlagsDrop,
-  type PosicaoDrop,
   type Forma,
   type ModeloDrop,
   type ProdutoDrop,
@@ -385,19 +383,9 @@ export function GeradorIa({ modelo, temAcesso, creditos = CREDITOS_POR_GERACAO, 
 export function DropFlagsPanel({ flags, onChange }: { flags: FlagsDrop; onChange: (f: FlagsDrop) => void }) {
   const { t } = useI18n();
   const set = (parcial: Partial<FlagsDrop>) => { const n = { ...flags, ...parcial }; salvarFlagsDrop(n); onChange(n); };
-  const grupo = <V extends string>(rotulo: string, atual: V, opcoes: { v: V; l: string }[], aoMudar: (v: V) => void) => (
-    <div className="cluster-modo-row">
-      <span className="hint">{rotulo}</span>
-      <div className="cluster-modo-toggle painel-modo-toggle">
-        {opcoes.map((o) => <button key={o.v} type="button" className={atual === o.v ? 'active' : ''} onClick={() => aoMudar(o.v)}>{o.l}</button>)}
-      </div>
-    </div>
-  );
   return (
     <details className="busc-dropflix-flags">
       <summary>{t('drop.flag.teste')}</summary>
-      {grupo<PosicaoDrop>(t('drop.flag.posicao'), flags.posicao, [{ v: 'C', l: t('drop.flag.posC') }, { v: 'B', l: t('drop.flag.posB') }], (posicao) => set({ posicao }))}
-      {grupo<AcessoDrop>(t('drop.flag.acesso'), flags.acesso, [{ v: 'degustacao', l: t('drop.flag.acessoDegust') }, { v: 'produto', l: t('drop.flag.acessoProduto') }], (acesso) => set({ acesso }))}
       <label className="busc-dropflix-flag-check"><input type="checkbox" checked={flags.temFlix} onChange={(e) => set({ temFlix: e.target.checked })} /> {t('drop.flag.temFlix')}</label>
       <label className="busc-dropflix-flag-check"><input type="checkbox" checked={flags.temIa} onChange={(e) => set({ temIa: e.target.checked })} /> {t('drop.flag.temIa')}</label>
     </details>
