@@ -57,8 +57,7 @@ Campos:
 - O bloco tem sempre 6 posições ocupadas por drops `ativo = true`, de `ordem` 1 a 6.
 - Se houver menos de 6 ativos, o backend completa as posições livres com os próximos drops da fila de candidatos (por data de lançamento, do mais recente ao mais antigo), sem repetir.
 - Se um drop é desativado, o seguinte da fila entra no lugar dele e as ordens são recalculadas.
-- Se não houver candidatos suficientes, o backend devolve menos de 6 e a tela exibe só os que vieram (sem posições vazias).
-- No protótipo hoje há 5 drops; a 6ª posição fica livre até o backend preencher.
+- Se não houver candidatos suficientes, o backend devolve menos de 6 e a tela exibe só os que vieram (sem posições vazias). Hoje são 5 drops e o bloco mostra 5; o 6º não está definido.
 
 ## Quem escolhe e como entra/sai (curadoria)
 
@@ -68,6 +67,30 @@ Proposta, a confirmar com o produto:
 2. A semana vigente vale a partir de uma data fixa (hoje assumida como segunda-feira, ponto em aberto); mudanças feitas durante a semana valem na hora.
 3. Um drop sai por decisão manual ou quando ultrapassa uma idade máxima definida pelo produto (a definir).
 4. Toda alteração registra quem mudou e quando.
+
+## Backoffice de cadastro dos drops
+
+Proposta: uma tela interna da STLFLIX só para cadastrar e ordenar os drops do bloco. O protótipo tem uma versão que grava no navegador (Finder > "Simular cenário" > "Abrir backoffice de drops"), para validar o fluxo; em produção ela grava na API.
+
+Funções:
+
+- **Cadastrar um drop**: slug (parte final da URL em `platform.stlflix.com/pt-BR/drops/<slug>`), nome, quantidade de modelos, data de lançamento, fotos (links https, uma por linha) e, opcionalmente, o link do modelo no STLIA (`https://ai.stlflix.com/model/<slug>`). Sem o link do STLIA, o modal do Finder mostra só o download.
+- **Ordenar** com subir e descer; a ordem da lista é a ordem no Finder.
+- **Ativar e desativar** sem apagar o registro.
+- **Editar e remover** (a remoção pede confirmação).
+- **Restaurar padrão** (só no protótipo).
+
+Validações (mesmas do protótipo, `validarCadastroDrop` em `src/lib/finderDrop.ts`):
+
+- slug único, em minúsculas, números e hífen;
+- nome obrigatório, até 80 caracteres;
+- ao menos uma foto, todas com link `https`;
+- link do STLIA, se houver, começa com `https://ai.stlflix.com/model/`;
+- quantidade de modelos inteira, zero ou mais; data no formato AAAA-MM-DD.
+
+Regra de exibição: o Finder mostra os 6 primeiros drops ativos na ordem do cadastro. Com menos de 6, mostra só os que existem, sem posição vazia (hoje são 5). Com mais de 6 ativos, o backoffice avisa que só os 6 primeiros aparecem.
+
+Ainda em aberto: quem tem permissão para usar esse backoffice e se o cadastro fica no backoffice da STLFLIX ou dentro do STLSeller.
 
 ## Fontes das métricas (pendente)
 
