@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../context/I18nContext';
 import Icon from '../Icon';
+import CarrosselDrop from './CarrosselDrop';
 import {
   CREDITOS_POR_GERACAO,
   DROP_ATUALIZADO_DIA,
@@ -80,7 +81,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
   /** Versão "página de produto": o clique já leva para a página do produto, onde mora o paywall. */
   function irParaProduto(modelo: ModeloDrop, produto: ProdutoDrop) {
     track('finder_drop_paywall_viewed', { produto, origem: 'pagina_produto', modelo: modelo.id });
-    window.open(URL_PRODUTO[produto], '_blank', 'noopener,noreferrer');
+    window.open(urlDoProduto(modelo, produto), '_blank', 'noopener,noreferrer');
   }
 
   function baixarPronto(modelo: ModeloDrop) {
@@ -146,19 +147,22 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
 
       <div className={'busc-dropflix-lista' + (flags.posicao === 'A2' ? ' carrossel' : '') + (flags.posicao === 'C' ? ' compacta' : '')}>
         {flags.posicao === 'B' ? DROP_ATUAL.map((m) => (
-          <button key={m.id} type="button" className="busc-dropflix-hero" onClick={() => verOpcoes(m)}>
-            <span className="busc-dropflix-hero-thumb">{m.emoji}<b>{t('drop.numero').replace('{n}', String(m.posicao))}</b></span>
-            <strong title={m.nome}>{m.nome}</strong>
-            <span className="busc-dropflix-hero-metricas">
-              <span><small>{t('drop.vendas')}</small>{valor(m.vendas, (v: number) => (v >= 1000 ? `+${Math.round(v / 1000)}${idioma === 'en' ? 'k' : ' mil'}` : `+${v}`))}</span>
-              <span><small>{t('drop.preco')}</small>{valor(m.preco, (v: number) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</span>
-              <span className="margem"><small>{t('drop.margem')}</small>{valor(m.margem, (v) => v + '%')}</span>
-            </span>
-            <span className="busc-dropflix-hero-cta">{t('drop.verOpcoes')}</span>
-          </button>
+          <article key={m.id} className="busc-dropflix-hero">
+            <CarrosselDrop imagens={m.imagens} nome={m.nome} emoji={m.emoji} />
+            <button type="button" className="busc-dropflix-hero-corpo" onClick={() => verOpcoes(m)}>
+              <strong title={m.nome}>{m.nome}</strong>
+              <span className="busc-dropflix-hero-sub">{t('drop.modelosNoDrop').replace('{n}', String(m.modelosQtd))}</span>
+              <span className="busc-dropflix-hero-metricas">
+                <span><small>{t('drop.vendas')}</small>{valor(m.vendas, (v: number) => (v >= 1000 ? `+${Math.round(v / 1000)}${idioma === 'en' ? 'k' : ' mil'}` : `+${v}`))}</span>
+                <span><small>{t('drop.preco')}</small>{valor(m.preco, (v: number) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</span>
+                <span className="margem"><small>{t('drop.margem')}</small>{valor(m.margem, (v) => v + '%')}</span>
+              </span>
+              <span className="busc-dropflix-hero-cta">{t('drop.verOpcoes')}</span>
+            </button>
+          </article>
         )) : flags.posicao === 'C' ? DROP_ATUAL.map((m) => (
           <button key={m.id} type="button" className="busc-dropflix-mini" onClick={() => verOpcoes(m)}>
-            <span className="busc-dropflix-mini-thumb">{m.emoji}<b>#{m.posicao}</b></span>
+            <span className="busc-dropflix-mini-thumb">{m.imagens[0] ? <img src={m.imagens[0]} alt="" /> : m.emoji}</span>
             <span className="busc-dropflix-mini-txt">
               <strong title={m.nome}>{m.nome}</strong>
               <em>{m.margem.valor === null ? '—' : m.margem.valor + '%'} {t('drop.margem').toLowerCase()}</em>
@@ -171,7 +175,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
 
       {modal?.tipo === 'opcoes' && (
         <ModalBase titulo={t('drop.opcoes.titulo').replace('{nome}', modal.modelo.nome)} onClose={() => setModal(null)} largo>
-          <div className="busc-dropflix-opcoes">
+          <div className={'busc-dropflix-opcoes' + (modal.modelo.urlIa ? '' : ' so-flix')}>
             <div className="busc-dropflix-opcao">
               <h5><Icon name="download" size={16} />{t('drop.opcoes.flixTitulo')}</h5>
               <ul>
@@ -181,7 +185,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
               </ul>
               <button type="button" className="btn-dark" onClick={() => baixarPronto(modal.modelo)}>{t('drop.baixarPronto')}</button>
             </div>
-            <div className="busc-dropflix-opcao destaque busc-marca-ai">
+            {modal.modelo.urlIa && <div className="busc-dropflix-opcao destaque busc-marca-ai">
               <span className="busc-dropflix-difer">{t('drop.opcoes.diferencial')}</span>
               <h5><Icon name="spark" size={16} />{t('drop.opcoes.iaTitulo')}</h5>
               <ul>
@@ -190,7 +194,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
                 <li>{t('drop.opcoes.ia3')}</li>
               </ul>
               <button type="button" className="btn-dark busc-dropflix-btn-ia" onClick={() => gerarNoStlia(modal.modelo)}>{t('drop.gerarStlia')}</button>
-            </div>
+            </div>}
           </div>
         </ModalBase>
       )}
@@ -225,7 +229,7 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
             <button
               type="button"
               className="btn-dark busc-dropflix-full"
-              onClick={() => { track('finder_drop_paywall_cta_clicked', { produto: modal.produto, modelo: modal.modelo.id }); window.open(URL_PRODUTO[modal.produto], '_blank', 'noopener,noreferrer'); }}
+              onClick={() => { track('finder_drop_paywall_cta_clicked', { produto: modal.produto, modelo: modal.modelo.id }); window.open(urlDoProduto(modal.modelo, modal.produto), '_blank', 'noopener,noreferrer'); }}
             >
               {t(modal.produto === 'flix' ? 'drop.paywall.ctaFlix' : 'drop.paywall.ctaIa')}
             </button>
@@ -235,6 +239,11 @@ export default function FinderDrop({ flags, aba, onCriarAnuncio }: Props) {
       )}
     </section>
   );
+}
+
+/** Cada drop leva à própria página: STLFLIX no drop, STLIA no modelo gerável (cai na home do produto se não houver). */
+function urlDoProduto(modelo: ModeloDrop, produto: ProdutoDrop): string {
+  return produto === 'flix' ? modelo.urlFlix : (modelo.urlIa ?? URL_PRODUTO.ia);
 }
 
 function valor(campo: CampoDrop, fmt: (v: number) => string): string {
@@ -250,8 +259,7 @@ function ModeloCard({ modelo, flags, onBaixar, onGerar, onOpcoes }: { modelo: Mo
   return (
     <article className="busc-dropflix-card">
       <div className="busc-dropflix-thumb">
-        <span className="busc-dropflix-emoji">{modelo.emoji}</span>
-        <span className="busc-dropflix-pos-badge">#{modelo.posicao}</span>
+        {modelo.imagens[0] ? <img src={modelo.imagens[0]} alt="" /> : <span className="busc-dropflix-emoji">{modelo.emoji}</span>}
       </div>
       <h4 title={modelo.nome}>{modelo.nome}</h4>
       <dl className="busc-dropflix-dados">
