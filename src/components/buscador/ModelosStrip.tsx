@@ -3,7 +3,7 @@ import { useI18n } from '../../context/I18nContext';
 import Icon from '../Icon';
 import { GeradorIa, ModalBase } from './FinderDrop';
 import { URL_PRODUTO, type FlagsDrop } from '../../lib/finderDrop';
-import { MODELOS_FLIX, MODELOS_IA, alternarModeloFlixNoHistorico, modelosFlixNoHistorico, type ModeloFlix, type ModeloIa } from '../../lib/finderModelos';
+import { MODELOS_FLIX, MODELOS_IA, alternarModeloFlixNoHistorico, modelosFlixNoHistorico, type ModeloFlix, type ModeloIa, type Objetivo } from '../../lib/finderModelos';
 
 /** Faixa de modelos das abas "Modelos STLFLIX" (já calculados) e "Personalizáveis" (STLIA). */
 export default function ModelosStrip({ marca, flags }: { marca: 'flix' | 'ai'; flags: FlagsDrop }) {
@@ -43,8 +43,7 @@ function ListaFlix() {
   return (
     <>
       {aviso && <div className="busc-modelos-aviso" role="status"><Icon name="check" size={15} />{t('modelos.adicionado')}</div>}
-      <div className="busc-modelos-grade">
-        {MODELOS_FLIX.map((m) => {
+      <Camadas itens={MODELOS_FLIX} card={(m) => {
           const adicionado = noHistorico.has(m.id);
           return (
             <article key={m.id} className="busc-modelo">
@@ -64,8 +63,7 @@ function ListaFlix() {
               </div>
             </article>
           );
-        })}
-      </div>
+        }} />
     </>
   );
 }
@@ -79,8 +77,7 @@ function ListaIa({ flags }: { flags: FlagsDrop }) {
   return (
     <>
       {feito && <div className="busc-modelos-aviso" role="status"><Icon name="check" size={15} />{t('modelos.ia.gerado')}</div>}
-      <div className="busc-modelos-grade">
-        {MODELOS_IA.map((m) => (
+      <Camadas itens={MODELOS_IA} card={(m) => (
           <article key={m.id} className="busc-modelo">
             <div className="busc-modelo-img"><span>{m.emoji}</span></div>
             <div className="busc-modelo-corpo">
@@ -96,8 +93,7 @@ function ListaIa({ flags }: { flags: FlagsDrop }) {
               </button>
             </div>
           </article>
-        ))}
-      </div>
+        )} />
       {gerando && (
         <GeradorIa
           key={gerando.id}
@@ -120,6 +116,51 @@ function ListaIa({ flags }: { flags: FlagsDrop }) {
           </div>
         </ModalBase>
       )}
+    </>
+  );
+}
+
+const OBJETIVOS: Objetivo[] = ['online', 'local'];
+
+/** Uma camada (carrossel) por objetivo do seller, igual ao "Subindo agora". "Ver todos" abre a grade do objetivo. */
+function Camadas<T extends { id: string; objetivo: Objetivo }>({ itens, card }: { itens: T[]; card: (item: T) => React.ReactNode }) {
+  const { t } = useI18n();
+  const [aberto, setAberto] = useState<Objetivo | null>(null);
+  const contagem = (n: number) => t('buscador.produtosNaCategoria').replace('{n}', n.toLocaleString());
+
+  if (aberto) {
+    const lista = itens.filter((i) => i.objetivo === aberto);
+    return (
+      <>
+        <div className="busc-secao-head">
+          <div>
+            <button type="button" className="busc-voltar" onClick={() => setAberto(null)}><Icon name="chevron" size={13} />{t('buscador.voltarCamadas')}</button>
+            <h3>{t('modelos.obj.' + aberto)}</h3>
+            <p className="hint">{contagem(lista.length)}</p>
+          </div>
+        </div>
+        <div className="busc-modelos-grade">{lista.map(card)}</div>
+      </>
+    );
+  }
+  return (
+    <>
+      {OBJETIVOS.map((o) => {
+        const lista = itens.filter((i) => i.objetivo === o);
+        if (lista.length === 0) return null;
+        return (
+          <section key={o} className="busc-camada">
+            <div className="busc-secao-head">
+              <div>
+                <h3>{t('modelos.obj.' + o)}</h3>
+                <p className="hint">{contagem(lista.length)}</p>
+              </div>
+              <button type="button" className="busc-ver-todos" onClick={() => setAberto(o)}>{t('buscador.verTodos')}</button>
+            </div>
+            <div className="busc-carrossel busc-carrossel-modelos">{lista.map(card)}</div>
+          </section>
+        );
+      })}
     </>
   );
 }

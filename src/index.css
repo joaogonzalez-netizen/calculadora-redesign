@@ -3458,7 +3458,7 @@ button.busc-ver-todos:hover{text-decoration:underline;}
 .busc-card-body{padding:11px 0 0;}
 
 /* Faixas "Modelos STLFLIX já calculados" e "Personalizáveis" (STLIA) */
-.busc-modelos{border:1px solid var(--m-line);background:var(--m-bg);border-radius:20px;padding:24px 26px;margin:6px 0 22px;color:var(--m-ink);}
+.busc-modelos{margin:6px 0 22px;color:var(--m-ink);}
 .busc-modelos-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px;}
 .busc-modelos-texto{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:720px;}
 .busc-modelos-selos{display:flex;align-items:center;gap:10px;}
@@ -3470,6 +3470,7 @@ button.busc-ver-todos:hover{text-decoration:underline;}
 .busc-modelos-mais svg{transform:rotate(180deg);}
 .busc-modelos-mais:hover{filter:brightness(1.1);}
 .busc-modelos-aviso{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--primary-tint,#e8f5ec);color:var(--primary-dark,#15803d);font-size:13.5px;font-weight:600;}
+.busc-carrossel-modelos .busc-modelo{flex:0 0 232px;scroll-snap-align:start;}
 .busc-modelos-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
 .busc-modelo{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--m-line);border-radius:14px;overflow:hidden;min-width:0;}
 .busc-modelo-img{height:150px;background:var(--m-tint);display:flex;align-items:center;justify-content:center;font-size:64px;}

@@ -3,8 +3,12 @@
 import type { HistoricoEntry } from '../types';
 import { getHistorico, saveHistoricoArr } from './storage';
 
+/** Objetivo do seller que organiza as camadas do Finder (mesmas categorias da STLFLIX). */
+export type Objetivo = 'online' | 'local';
+
 export interface ModeloFlix {
   id: string;
+  objetivo: Objetivo;
   nome: string;
   /** Número do modelo na STLFLIX (exibido como "STL #92"). */
   codigo: string;
@@ -19,15 +23,16 @@ export interface ModeloFlix {
 
 /** Medidos numa Bambu Lab A1, bico 0,4 mm (perfil STLFLIX). Exemplos do mock de design. */
 export const MODELOS_FLIX: ModeloFlix[] = [
-  { id: 'octo', nome: 'Bordeaux, The Octopus Wine Holder', codigo: '92', emoji: '🐙', tempo: '72h', tempoH: 72, gramas: 350, tamanhoCm: 21, tamanhoRotulo: 'altura' },
-  { id: 'trex', nome: 'Skeleton T-Rex', codigo: '3443', emoji: '🦖', tempo: '1h26', tempoH: 1.43, gramas: 17, tamanhoCm: 4, tamanhoRotulo: 'altura' },
-  { id: 'ray', nome: 'Ray, the Manta Ray', codigo: '1514', emoji: '🐟', tempo: '28h34', tempoH: 28.57, gramas: 330, tamanhoCm: 16, tamanhoRotulo: 'comprimento' },
-  { id: 'owl', nome: 'Night Owl Wall Light', codigo: '828', emoji: '🦉', tempo: '23h37', tempoH: 23.62, gramas: 270, tamanhoCm: 12.3, tamanhoRotulo: 'altura' },
-  { id: 'jesus', nome: 'Mini Jesus - Companheiro de Monitor', codigo: '4638', emoji: '🕊️', tempo: '39 min', tempoH: 0.65, gramas: 4, tamanhoCm: 3, tamanhoRotulo: 'altura' },
+  { id: 'octo', objetivo: 'online', nome: 'Bordeaux, The Octopus Wine Holder', codigo: '92', emoji: '🐙', tempo: '72h', tempoH: 72, gramas: 350, tamanhoCm: 21, tamanhoRotulo: 'altura' },
+  { id: 'trex', objetivo: 'local', nome: 'Skeleton T-Rex', codigo: '3443', emoji: '🦖', tempo: '1h26', tempoH: 1.43, gramas: 17, tamanhoCm: 4, tamanhoRotulo: 'altura' },
+  { id: 'ray', objetivo: 'online', nome: 'Ray, the Manta Ray', codigo: '1514', emoji: '🐟', tempo: '28h34', tempoH: 28.57, gramas: 330, tamanhoCm: 16, tamanhoRotulo: 'comprimento' },
+  { id: 'owl', objetivo: 'online', nome: 'Night Owl Wall Light', codigo: '828', emoji: '🦉', tempo: '23h37', tempoH: 23.62, gramas: 270, tamanhoCm: 12.3, tamanhoRotulo: 'altura' },
+  { id: 'jesus', objetivo: 'local', nome: 'Mini Jesus - Companheiro de Monitor', codigo: '4638', emoji: '🕊️', tempo: '39 min', tempoH: 0.65, gramas: 4, tamanhoCm: 3, tamanhoRotulo: 'altura' },
 ];
 
 export interface ModeloIa {
   id: string;
+  objetivo: Objetivo;
   nome: string;
   emoji: string;
   /** Chave i18n do que o seller envia para personalizar. */
@@ -40,11 +45,11 @@ export interface ModeloIa {
 }
 
 export const MODELOS_IA: ModeloIa[] = [
-  { id: 'ia1', nome: 'Enfeites da Família', emoji: '🎄', entradaKey: 'modelos.entrada.foto', minutos: 3, creditos: 5, vendas: '1,1 mil' },
-  { id: 'ia2', nome: 'Chaveiro com Nome', emoji: '🔑', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '3,2 mil' },
-  { id: 'ia3', nome: 'Luminária com Foto', emoji: '💡', entradaKey: 'modelos.entrada.foto', minutos: 4, creditos: 6, vendas: '860' },
-  { id: 'ia4', nome: 'Topo de Bolo Personalizado', emoji: '🎂', entradaKey: 'modelos.entrada.texto', minutos: 2, creditos: 4, vendas: '540' },
-  { id: 'ia5', nome: 'Placa de Porta com Nome', emoji: '🚪', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '720' },
+  { id: 'ia1', objetivo: 'local', nome: 'Enfeites da Família', emoji: '🎄', entradaKey: 'modelos.entrada.foto', minutos: 3, creditos: 5, vendas: '1,1 mil' },
+  { id: 'ia2', objetivo: 'local', nome: 'Chaveiro com Nome', emoji: '🔑', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '3,2 mil' },
+  { id: 'ia3', objetivo: 'online', nome: 'Luminária com Foto', emoji: '💡', entradaKey: 'modelos.entrada.foto', minutos: 4, creditos: 6, vendas: '860' },
+  { id: 'ia4', objetivo: 'local', nome: 'Topo de Bolo Personalizado', emoji: '🎂', entradaKey: 'modelos.entrada.texto', minutos: 2, creditos: 4, vendas: '540' },
+  { id: 'ia5', objetivo: 'online', nome: 'Placa de Porta com Nome', emoji: '🚪', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '720' },
 ];
 
 const MARCA_FLIX = 'stlflix:';
