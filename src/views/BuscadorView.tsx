@@ -289,8 +289,8 @@ export default function BuscadorView({ onFavoritar, onCriarAnuncioDrop }: Props)
         </span>
       </div>
 
-      {aba === 'personalizaveis' && <ModelosStrip marca="ai" flags={flagsDrop} />}
-      {aba === 'drops' && <ModelosStrip marca="flix" flags={flagsDrop} />}
+      {aba === 'personalizaveis' && <ModelosStrip marca="ai" />}
+      {aba === 'drops' && <ModelosStrip marca="flix" />}
 
       {!vitrine && (
         <div className={'busc-com-drop' + (flagsDrop.posicao === 'B' && abaTemDrop(aba) ? ' lateral' : '')}>
