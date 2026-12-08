@@ -36,12 +36,14 @@ function ListaFlix() {
         <div className="busc-modelo-img"><span>{m.emoji}</span></div>
         <div className="busc-modelo-corpo">
           <h3 title={m.nome}>{m.nome}</h3>
-          <span className="busc-modelo-sub">STL #{m.codigo} · FDM</span>
-          <div className="busc-modelo-stats">
-            <Stat rotulo={t('modelos.tempo')} valor={m.tempo} />
-            <Stat rotulo={t('modelos.filamento')} valor={`≈ ${m.gramas} g`} />
-            <Stat rotulo={t(m.tamanhoRotulo === 'altura' ? 'modelos.altura' : 'modelos.comprimento')} valor={`${m.tamanhoCm.toLocaleString('pt-BR')} cm`} />
-          </div>
+          <span className="busc-modelo-sub">STL #{m.codigo} · FDM · {t('modelos.monocolor')}</span>
+          {(m.tempo || m.gramas !== undefined || m.tamanhoCm !== undefined) && (
+            <div className="busc-modelo-stats">
+              {m.tempo && <Stat rotulo={t('modelos.tempo')} valor={m.tempo} />}
+              {m.gramas !== undefined && <Stat rotulo={t('modelos.filamento')} valor={`≈ ${m.gramas} g`} />}
+              {m.tamanhoCm !== undefined && <Stat rotulo={t(m.tamanhoRotulo === 'comprimento' ? 'modelos.comprimento' : 'modelos.altura')} valor={`${m.tamanhoCm.toLocaleString('pt-BR')} cm`} />}
+            </div>
+          )}
           <a className="busc-modelo-cta" href={URL_PRODUTO.flix} target="_blank" rel="noopener noreferrer">
             {t('modelos.flix.cta')}
           </a>

@@ -14,11 +14,11 @@ export interface ModeloFlix {
   codigo: string;
   emoji: string;
   /** Texto exibido e valores numéricos usados para criar o cálculo no histórico. */
-  tempo: string;
-  tempoH: number;
-  gramas: number;
-  tamanhoCm: number;
-  tamanhoRotulo: 'altura' | 'comprimento';
+  tempo?: string;
+  tempoH?: number;
+  gramas?: number;
+  tamanhoCm?: number;
+  tamanhoRotulo?: 'altura' | 'comprimento';
 }
 
 /** Medidos numa Bambu Lab A1, bico 0,4 mm (perfil STLFLIX). Exemplos do mock de design. */
@@ -70,14 +70,16 @@ export function alternarModeloFlixNoHistorico(m: ModeloFlix): boolean {
   }
   const precoKg = 75;
   const custoKwh = 0.22;
-  const custoUnit = Math.round((m.gramas * (precoKg / 1000) + m.tempoH * 0.12 * custoKwh * 10) * 100) / 100;
+  const gramas = m.gramas ?? 0;
+  const tempoH = m.tempoH ?? 0;
+  const custoUnit = Math.round((gramas * (precoKg / 1000) + tempoH * 0.12 * custoKwh * 10) * 100) / 100;
   const preco = Math.round((custoUnit / 0.6) * 100) / 100;
   const entrada: HistoricoEntry = {
     id: Date.now(), nome: `${m.nome} (STL #${m.codigo})`, marketplace: 'Mercado Livre',
     custoUnit, precoConsumidor: preco, precoVarejo: custoUnit, lucroBruto: Math.round((preco - custoUnit) * 100) / 100,
-    lucroLiquido: Math.round((preco - custoUnit) * 100) / 100, margem: 40, potMensal: 0, taxaFalha: 2, custoKwh, peso: m.gramas,
-    filamentoItems: [{ id: 'flix_' + m.id, nome: 'STLFlix PLA', cor: '', precoKg, pesoG: m.gramas }],
-    tempoH: m.tempoH, qtd: 1, imposto: 0, modoPrec: 'margem', margemDesejada: 40, precoVenda: preco,
+    lucroLiquido: Math.round((preco - custoUnit) * 100) / 100, margem: 40, potMensal: 0, taxaFalha: 2, custoKwh, peso: gramas,
+    filamentoItems: [{ id: 'flix_' + m.id, nome: 'STLFlix PLA', cor: '', precoKg, pesoG: gramas }],
+    tempoH, qtd: 1, imposto: 0, modoPrec: 'margem', margemDesejada: 40, precoVenda: preco,
     stlLink: marca, concorrenteLink: '', anuncioLink: '', comPromo: false, descontoPromo: 10,
   };
   saveHistoricoArr([entrada, ...atual]);
