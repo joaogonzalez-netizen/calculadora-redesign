@@ -6,6 +6,13 @@ import { getHistorico, saveHistoricoArr } from './storage';
 /** Objetivo do seller que organiza as camadas do Finder (mesmas categorias da STLFLIX). */
 export type Objetivo = 'online' | 'local';
 
+export interface PerfilImpressao {
+  /** Texto exibido. */
+  tempo?: string;
+  tempoH?: number;
+  gramas?: number;
+}
+
 export interface ModeloFlix {
   id: string;
   objetivo: Objetivo;
@@ -13,21 +20,20 @@ export interface ModeloFlix {
   /** Número do modelo na STLFLIX (exibido como "STL #92"). */
   codigo: string;
   emoji: string;
-  /** Texto exibido e valores numéricos usados para criar o cálculo no histórico. */
-  tempo?: string;
-  tempoH?: number;
-  gramas?: number;
+  /** Tempo e filamento por perfil de impressão. O Finder mostra o multicolor e cai no monocolor quando não há. */
+  multicolor?: PerfilImpressao;
+  monocolor?: PerfilImpressao;
   tamanhoCm?: number;
   tamanhoRotulo?: 'altura' | 'comprimento';
 }
 
-/** Medidos numa Bambu Lab A1, bico 0,4 mm (perfil STLFLIX). Exemplos do mock de design. */
+/** Medidos numa Bambu Lab A1, bico 0,4 mm (perfil STLFLIX). Exemplos do mock de design; os valores multicolor são ilustrativos. */
 export const MODELOS_FLIX: ModeloFlix[] = [
-  { id: 'octo', objetivo: 'online', nome: 'Bordeaux, The Octopus Wine Holder', codigo: '92', emoji: '🐙', tempo: '72h', tempoH: 72, gramas: 350, tamanhoCm: 21, tamanhoRotulo: 'altura' },
-  { id: 'trex', objetivo: 'local', nome: 'Skeleton T-Rex', codigo: '3443', emoji: '🦖', tempo: '1h26', tempoH: 1.43, gramas: 17, tamanhoCm: 4, tamanhoRotulo: 'altura' },
-  { id: 'ray', objetivo: 'online', nome: 'Ray, the Manta Ray', codigo: '1514', emoji: '🐟', tempo: '28h34', tempoH: 28.57, gramas: 330, tamanhoCm: 16, tamanhoRotulo: 'comprimento' },
-  { id: 'owl', objetivo: 'online', nome: 'Night Owl Wall Light', codigo: '828', emoji: '🦉', tempo: '23h37', tempoH: 23.62, gramas: 270, tamanhoCm: 12.3, tamanhoRotulo: 'altura' },
-  { id: 'jesus', objetivo: 'local', nome: 'Mini Jesus - Companheiro de Monitor', codigo: '4638', emoji: '🕊️', tempo: '39 min', tempoH: 0.65, gramas: 4, tamanhoCm: 3, tamanhoRotulo: 'altura' },
+  { id: 'octo', objetivo: 'online', nome: 'Bordeaux, The Octopus Wine Holder', codigo: '92', emoji: '🐙', multicolor: { tempo: '80h', tempoH: 80, gramas: 390 }, monocolor: { tempo: '72h', tempoH: 72, gramas: 350 }, tamanhoCm: 21, tamanhoRotulo: 'altura' },
+  { id: 'trex', objetivo: 'local', nome: 'Skeleton T-Rex', codigo: '3443', emoji: '🦖', monocolor: { tempo: '1h26', tempoH: 1.43, gramas: 17 }, tamanhoCm: 4, tamanhoRotulo: 'altura' },
+  { id: 'ray', objetivo: 'online', nome: 'Ray, the Manta Ray', codigo: '1514', emoji: '🐟', multicolor: { tempo: '31h10', tempoH: 31.17, gramas: 365 }, monocolor: { tempo: '28h34', tempoH: 28.57, gramas: 330 }, tamanhoCm: 16, tamanhoRotulo: 'comprimento' },
+  { id: 'owl', objetivo: 'online', nome: 'Night Owl Wall Light', codigo: '828', emoji: '🦉', multicolor: { tempo: '26h05', tempoH: 26.08, gramas: 300 }, monocolor: { tempo: '23h37', tempoH: 23.62, gramas: 270 }, tamanhoCm: 12.3, tamanhoRotulo: 'altura' },
+  { id: 'jesus', objetivo: 'local', nome: 'Mini Jesus - Companheiro de Monitor', codigo: '4638', emoji: '🕊️', monocolor: { tempo: '39 min', tempoH: 0.65, gramas: 4 }, tamanhoCm: 3, tamanhoRotulo: 'altura' },
 ];
 
 export interface ModeloIa {
@@ -60,6 +66,13 @@ export function modelosFlixNoHistorico(): Set<string> {
   return ids;
 }
 
+/** Perfil exibido no card: multicolor quando existe, senão monocolor. */
+export function perfilDoModelo(m: ModeloFlix): { tipo: 'multicolor' | 'monocolor'; perfil: PerfilImpressao } | null {
+  if (m.multicolor) return { tipo: 'multicolor', perfil: m.multicolor };
+  if (m.monocolor) return { tipo: 'monocolor', perfil: m.monocolor };
+  return null;
+}
+
 /** Cria o cálculo no histórico com tempo, peso e tamanho do perfil STLFLIX. O seller ajusta o preço depois. */
 export function alternarModeloFlixNoHistorico(m: ModeloFlix): boolean {
   const marca = MARCA_FLIX + m.id;
@@ -70,8 +83,9 @@ export function alternarModeloFlixNoHistorico(m: ModeloFlix): boolean {
   }
   const precoKg = 75;
   const custoKwh = 0.22;
-  const gramas = m.gramas ?? 0;
-  const tempoH = m.tempoH ?? 0;
+  const perfil = perfilDoModelo(m)?.perfil;
+  const gramas = perfil?.gramas ?? 0;
+  const tempoH = perfil?.tempoH ?? 0;
   const custoUnit = Math.round((gramas * (precoKg / 1000) + tempoH * 0.12 * custoKwh * 10) * 100) / 100;
   const preco = Math.round((custoUnit / 0.6) * 100) / 100;
   const entrada: HistoricoEntry = {

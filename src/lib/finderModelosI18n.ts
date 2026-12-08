@@ -2,6 +2,7 @@
 type Dic = Record<string, string>;
 
 export const MODELOS_PT: Dic = {
+  'modelos.multicolor': 'Multicolor',
   'modelos.monocolor': 'Monocolor',
   'modelos.flix.cta': 'Ver na STLFLIX',
   'modelos.obj.online': 'Venda online / marketplace',
@@ -35,6 +36,7 @@ export const MODELOS_PT: Dic = {
 };
 
 export const MODELOS_EN: Dic = {
+  'modelos.multicolor': 'Multicolor',
   'modelos.monocolor': 'Monochrome',
   'modelos.flix.cta': 'View on STLFLIX',
   'modelos.obj.online': 'Online / marketplace sales',
@@ -68,6 +70,7 @@ export const MODELOS_EN: Dic = {
 };
 
 export const MODELOS_ES: Dic = {
+  'modelos.multicolor': 'Multicolor',
   'modelos.monocolor': 'Monocolor',
   'modelos.flix.cta': 'Ver en STLFLIX',
   'modelos.obj.online': 'Venta online / marketplace',

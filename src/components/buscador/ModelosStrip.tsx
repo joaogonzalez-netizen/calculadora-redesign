@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useI18n } from '../../context/I18nContext';
 import Icon from '../Icon';
 import { URL_PRODUTO } from '../../lib/finderDrop';
-import { MODELOS_FLIX, MODELOS_IA, type Objetivo } from '../../lib/finderModelos';
+import { MODELOS_FLIX, MODELOS_IA, perfilDoModelo, type Objetivo } from '../../lib/finderModelos';
 
 /** Faixa de modelos das abas "Modelos STLFLIX" (já calculados) e "Personalizáveis" (STLIA). */
 export default function ModelosStrip({ marca }: { marca: 'flix' | 'ai' }) {
@@ -31,25 +31,33 @@ export default function ModelosStrip({ marca }: { marca: 'flix' | 'ai' }) {
 function ListaFlix() {
   const { t } = useI18n();
   return (
-    <Camadas itens={MODELOS_FLIX} card={(m) => (
-      <article key={m.id} className="busc-modelo">
-        <div className="busc-modelo-img"><span>{m.emoji}</span></div>
-        <div className="busc-modelo-corpo">
-          <h3 title={m.nome}>{m.nome}</h3>
-          <span className="busc-modelo-sub">STL #{m.codigo} · FDM · {t('modelos.monocolor')}</span>
-          {(m.tempo || m.gramas !== undefined || m.tamanhoCm !== undefined) && (
-            <div className="busc-modelo-stats">
-              {m.tempo && <Stat rotulo={t('modelos.tempo')} valor={m.tempo} />}
-              {m.gramas !== undefined && <Stat rotulo={t('modelos.filamento')} valor={`≈ ${m.gramas} g`} />}
-              {m.tamanhoCm !== undefined && <Stat rotulo={t(m.tamanhoRotulo === 'comprimento' ? 'modelos.comprimento' : 'modelos.altura')} valor={`${m.tamanhoCm.toLocaleString('pt-BR')} cm`} />}
+    <Camadas itens={MODELOS_FLIX} card={(m) => {
+      const escolhido = perfilDoModelo(m);
+      const perfil = escolhido?.perfil;
+      const temStats = perfil?.tempo || perfil?.gramas !== undefined || m.tamanhoCm !== undefined;
+      return (
+        <article key={m.id} className="busc-modelo">
+          <div className="busc-modelo-img"><span>{m.emoji}</span></div>
+          <div className="busc-modelo-corpo">
+            <h3 title={m.nome}>{m.nome}</h3>
+            <div className="busc-modelo-linha">
+              <span className="busc-modelo-sub">STL #{m.codigo} · FDM</span>
+              {escolhido && <span className="busc-modelo-tipo">{t('modelos.' + escolhido.tipo)}</span>}
             </div>
-          )}
-          <a className="busc-modelo-cta" href={URL_PRODUTO.flix} target="_blank" rel="noopener noreferrer">
-            {t('modelos.flix.cta')}
-          </a>
-        </div>
-      </article>
-    )} />
+            {temStats && (
+              <div className="busc-modelo-stats">
+                {perfil?.tempo && <Stat rotulo={t('modelos.tempo')} valor={perfil.tempo} />}
+                {perfil?.gramas !== undefined && <Stat rotulo={t('modelos.filamento')} valor={`≈ ${perfil.gramas} g`} />}
+                {m.tamanhoCm !== undefined && <Stat rotulo={t(m.tamanhoRotulo === 'comprimento' ? 'modelos.comprimento' : 'modelos.altura')} valor={`${m.tamanhoCm.toLocaleString('pt-BR')} cm`} />}
+              </div>
+            )}
+            <a className="busc-modelo-cta" href={URL_PRODUTO.flix} target="_blank" rel="noopener noreferrer">
+              {t('modelos.flix.cta')}
+            </a>
+          </div>
+        </article>
+      );
+    }} />
   );
 }
 
