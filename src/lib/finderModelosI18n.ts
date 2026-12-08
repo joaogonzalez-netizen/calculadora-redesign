@@ -2,6 +2,7 @@
 type Dic = Record<string, string>;
 
 export const MODELOS_PT: Dic = {
+  'modelos.flix.cta': 'Ver na STLFLIX',
   'modelos.obj.online': 'Venda online / marketplace',
   'modelos.obj.local': 'Venda em mercado local',
   'modelos.flix.badge': 'PRONTOS PARA CALCULAR',
@@ -33,6 +34,7 @@ export const MODELOS_PT: Dic = {
 };
 
 export const MODELOS_EN: Dic = {
+  'modelos.flix.cta': 'View on STLFLIX',
   'modelos.obj.online': 'Online / marketplace sales',
   'modelos.obj.local': 'Local market sales',
   'modelos.flix.badge': 'READY TO CALCULATE',
@@ -64,6 +66,7 @@ export const MODELOS_EN: Dic = {
 };
 
 export const MODELOS_ES: Dic = {
+  'modelos.flix.cta': 'Ver en STLFLIX',
   'modelos.obj.online': 'Venta online / marketplace',
   'modelos.obj.local': 'Venta en mercado local',
   'modelos.flix.badge': 'LISTOS PARA CALCULAR',
