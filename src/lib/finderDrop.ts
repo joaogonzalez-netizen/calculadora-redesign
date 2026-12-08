@@ -181,11 +181,15 @@ export const CREDITOS_POR_GERACAO = 5;
 export const PREVIAS_GRATIS_POR_DIA = 3;
 export const PREVIAS_KEY = 'stlseller_finder_drop_previas';
 
-/** Páginas de produto (versão "página de produto"). TODO: confirmar URLs oficiais. */
+/** Home de cada plataforma ("Ver mais modelos"). */
 export const URL_PRODUTO: Record<ProdutoDrop, string> = {
-  flix: 'https://stlflix.com',
-  ia: 'https://stlia.com',
+  flix: 'https://platform.stlflix.com/pt-BR',
+  ia: 'https://ai.stlflix.com/',
 };
+
+/** Página de produto de um modelo, pelo slug do produto. */
+export const urlModeloFlix = (slug: string) => `https://platform.stlflix.com/pt-BR/product/${slug}`;
+export const urlModeloIa = (slug: string) => PREFIXO_URL_IA + slug;
 
 export const TEXTURAS = ['liso', 'madeira', 'marmore', 'metal'] as const;
 export const FORMAS = ['original', 'redondo', 'hexagonal'] as const;

@@ -15,6 +15,8 @@ export interface PerfilImpressao {
 
 export interface ModeloFlix {
   id: string;
+  /** Slug do produto: platform.stlflix.com/pt-BR/product/<slug>. Valores do mock são ilustrativos. */
+  slug: string;
   objetivo: Objetivo;
   nome: string;
   /** Número do modelo na STLFLIX (exibido como "STL #92"). */
@@ -29,15 +31,17 @@ export interface ModeloFlix {
 
 /** Medidos numa Bambu Lab A1, bico 0,4 mm (perfil STLFLIX). Exemplos do mock de design; os valores multicolor são ilustrativos. */
 export const MODELOS_FLIX: ModeloFlix[] = [
-  { id: 'octo', objetivo: 'online', nome: 'Bordeaux, The Octopus Wine Holder', codigo: '92', emoji: '🐙', multicolor: { tempo: '80h', tempoH: 80, gramas: 390 }, monocolor: { tempo: '72h', tempoH: 72, gramas: 350 }, tamanhoCm: 21, tamanhoRotulo: 'altura' },
-  { id: 'trex', objetivo: 'local', nome: 'Skeleton T-Rex', codigo: '3443', emoji: '🦖', monocolor: { tempo: '1h26', tempoH: 1.43, gramas: 17 }, tamanhoCm: 4, tamanhoRotulo: 'altura' },
-  { id: 'ray', objetivo: 'online', nome: 'Ray, the Manta Ray', codigo: '1514', emoji: '🐟', multicolor: { tempo: '31h10', tempoH: 31.17, gramas: 365 }, monocolor: { tempo: '28h34', tempoH: 28.57, gramas: 330 }, tamanhoCm: 16, tamanhoRotulo: 'comprimento' },
-  { id: 'owl', objetivo: 'online', nome: 'Night Owl Wall Light', codigo: '828', emoji: '🦉', multicolor: { tempo: '26h05', tempoH: 26.08, gramas: 300 }, monocolor: { tempo: '23h37', tempoH: 23.62, gramas: 270 }, tamanhoCm: 12.3, tamanhoRotulo: 'altura' },
-  { id: 'jesus', objetivo: 'local', nome: 'Mini Jesus - Companheiro de Monitor', codigo: '4638', emoji: '🕊️', monocolor: { tempo: '39 min', tempoH: 0.65, gramas: 4 }, tamanhoCm: 3, tamanhoRotulo: 'altura' },
+  { id: 'octo', slug: 'bordeaux-the-octopus-wine-holder', objetivo: 'online', nome: 'Bordeaux, The Octopus Wine Holder', codigo: '92', emoji: '🐙', multicolor: { tempo: '80h', tempoH: 80, gramas: 390 }, monocolor: { tempo: '72h', tempoH: 72, gramas: 350 }, tamanhoCm: 21, tamanhoRotulo: 'altura' },
+  { id: 'trex', slug: 'skeleton-t-rex', objetivo: 'local', nome: 'Skeleton T-Rex', codigo: '3443', emoji: '🦖', monocolor: { tempo: '1h26', tempoH: 1.43, gramas: 17 }, tamanhoCm: 4, tamanhoRotulo: 'altura' },
+  { id: 'ray', slug: 'ray-the-manta-ray', objetivo: 'online', nome: 'Ray, the Manta Ray', codigo: '1514', emoji: '🐟', multicolor: { tempo: '31h10', tempoH: 31.17, gramas: 365 }, monocolor: { tempo: '28h34', tempoH: 28.57, gramas: 330 }, tamanhoCm: 16, tamanhoRotulo: 'comprimento' },
+  { id: 'owl', slug: 'night-owl-wall-light', objetivo: 'online', nome: 'Night Owl Wall Light', codigo: '828', emoji: '🦉', multicolor: { tempo: '26h05', tempoH: 26.08, gramas: 300 }, monocolor: { tempo: '23h37', tempoH: 23.62, gramas: 270 }, tamanhoCm: 12.3, tamanhoRotulo: 'altura' },
+  { id: 'jesus', slug: 'mini-jesus-companheiro-de-monitor', objetivo: 'local', nome: 'Mini Jesus - Companheiro de Monitor', codigo: '4638', emoji: '🕊️', monocolor: { tempo: '39 min', tempoH: 0.65, gramas: 4 }, tamanhoCm: 3, tamanhoRotulo: 'altura' },
 ];
 
 export interface ModeloIa {
   id: string;
+  /** Slug do modelo: ai.stlflix.com/model/<slug>. Valores do mock são ilustrativos. */
+  slug: string;
   objetivo: Objetivo;
   nome: string;
   emoji: string;
@@ -51,11 +55,11 @@ export interface ModeloIa {
 }
 
 export const MODELOS_IA: ModeloIa[] = [
-  { id: 'ia1', objetivo: 'local', nome: 'Enfeites da Família', emoji: '🎄', entradaKey: 'modelos.entrada.foto', minutos: 3, creditos: 5, vendas: '1,1 mil' },
-  { id: 'ia2', objetivo: 'local', nome: 'Chaveiro com Nome', emoji: '🔑', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '3,2 mil' },
-  { id: 'ia3', objetivo: 'online', nome: 'Luminária com Foto', emoji: '💡', entradaKey: 'modelos.entrada.foto', minutos: 4, creditos: 6, vendas: '860' },
-  { id: 'ia4', objetivo: 'local', nome: 'Topo de Bolo Personalizado', emoji: '🎂', entradaKey: 'modelos.entrada.texto', minutos: 2, creditos: 4, vendas: '540' },
-  { id: 'ia5', objetivo: 'online', nome: 'Placa de Porta com Nome', emoji: '🚪', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '720' },
+  { id: 'ia1', slug: 'enfeites-da-familia', objetivo: 'local', nome: 'Enfeites da Família', emoji: '🎄', entradaKey: 'modelos.entrada.foto', minutos: 3, creditos: 5, vendas: '1,1 mil' },
+  { id: 'ia2', slug: 'chaveiro-com-nome', objetivo: 'local', nome: 'Chaveiro com Nome', emoji: '🔑', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '3,2 mil' },
+  { id: 'ia3', slug: 'luminaria-com-foto', objetivo: 'online', nome: 'Luminária com Foto', emoji: '💡', entradaKey: 'modelos.entrada.foto', minutos: 4, creditos: 6, vendas: '860' },
+  { id: 'ia4', slug: 'topo-de-bolo-personalizado', objetivo: 'local', nome: 'Topo de Bolo Personalizado', emoji: '🎂', entradaKey: 'modelos.entrada.texto', minutos: 2, creditos: 4, vendas: '540' },
+  { id: 'ia5', slug: 'placa-de-porta-com-nome', objetivo: 'online', nome: 'Placa de Porta com Nome', emoji: '🚪', entradaKey: 'modelos.entrada.nome', minutos: 1, creditos: 3, vendas: '720' },
 ];
 
 const MARCA_FLIX = 'stlflix:';

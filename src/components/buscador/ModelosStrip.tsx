@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../../context/I18nContext';
 import Icon from '../Icon';
-import { URL_PRODUTO } from '../../lib/finderDrop';
+import { URL_PRODUTO, urlModeloFlix, urlModeloIa } from '../../lib/finderDrop';
 import { MODELOS_FLIX, MODELOS_IA, perfilDoModelo, type Objetivo } from '../../lib/finderModelos';
 
 /** Faixa de modelos das abas "Modelos STLFLIX" (já calculados) e "Personalizáveis" (STLIA). */
@@ -51,7 +51,7 @@ function ListaFlix() {
                 {m.tamanhoCm !== undefined && <Stat rotulo={t(m.tamanhoRotulo === 'comprimento' ? 'modelos.comprimento' : 'modelos.altura')} valor={`${m.tamanhoCm.toLocaleString('pt-BR')} cm`} />}
               </div>
             )}
-            <a className="busc-modelo-cta" href={URL_PRODUTO.flix} target="_blank" rel="noopener noreferrer">
+            <a className="busc-modelo-cta" href={urlModeloFlix(m.slug)} target="_blank" rel="noopener noreferrer">
               {t('modelos.flix.cta')}
             </a>
           </div>
@@ -70,7 +70,7 @@ function ListaIa() {
         <div className="busc-modelo-corpo">
           <h3 title={m.nome}>{m.nome}</h3>
           <span className="busc-modelo-sub"><Icon name="spark" size={11} /> STLIA · {m.vendas} {t('modelos.ia.vendas')}</span>
-          <a className="busc-modelo-cta ia" href={URL_PRODUTO.ia} target="_blank" rel="noopener noreferrer">
+          <a className="busc-modelo-cta ia" href={urlModeloIa(m.slug)} target="_blank" rel="noopener noreferrer">
             <Icon name="spark" size={15} />{t('modelos.ia.cta')}
           </a>
         </div>
