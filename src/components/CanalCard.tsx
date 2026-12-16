@@ -11,6 +11,23 @@ import { CANAIS, CANAL_LABEL_KEYS } from '../lib/canal';
 import Card from './Card';
 import Icon from './Icon';
 
+const SHOPEE_CAMPANHA_URL = 'https://seller.br.shopee.cn/edu/article/28724';
+
+function InfoTip({ text, linkLabel, href }: { text: string; linkLabel: string; href: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="info-tip" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <button type="button" className="info-tip-btn" aria-label={text} aria-expanded={open} onClick={() => setOpen((v) => !v)} onFocus={() => setOpen(true)}>i</button>
+      {open && (
+        <span className="info-tip-pop" role="tooltip">
+          {text}{' '}
+          <a href={href} target="_blank" rel="noopener noreferrer">{linkLabel}</a>
+        </span>
+      )}
+    </span>
+  );
+}
+
 function usd(v: number): string {
   const n = isNaN(v) || v === null ? 0 : v;
   return '$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -547,12 +564,12 @@ export default function CanalCard() {
           <div className="field">
             <label style={{ textTransform: 'uppercase', fontSize: 11.5, letterSpacing: '.06em', color: 'var(--text-3)' }}>{t('calc.configuracoesAdicionaisShopee4')}</label>
             <div className="switch-row">
-              <div><div style={{ fontWeight: 600, fontSize: 13.5 }}>{t('calc.campanhaDeDestaque')}</div><div className="hint" style={{ marginTop: 2 }}>{t('calc.comissaoExtraCampanhaHint')}</div></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13.5 }}>
+                {t('calc.campanhaDeDestaque')}
+                <InfoTip text={t('calc.comissaoExtraCampanhaHint')} linkLabel={t('calc.campanhaDestaqueLink')} href={SHOPEE_CAMPANHA_URL} />
+              </div>
               <label className="switch"><input type="checkbox" checked={state.shopeeCampanhaDestaque} onChange={(e) => set('shopeeCampanhaDestaque', e.target.checked)} /><span className="track" /></label>
             </div>
-            {state.shopeeCampanhaDestaque && (
-              <div className="field"><label>{t('calc.comissaoExtra')}</label><div className="suffix-wrap"><input type="number" step="0.1" value={state.shopeeComissaoExtra} onChange={(e) => set('shopeeComissaoExtra', parseFloat(e.target.value) || 0)} /><span className="sfx">%</span></div></div>
-            )}
 
             <div className="switch-row">
               <div><div style={{ fontWeight: 600, fontSize: 13.5 }}>{t('calc.cupomDescontoProprio')}</div><div className="hint" style={{ marginTop: 2 }}>{t('calc.descontoBancadoPorVoceHint')}</div></div>
