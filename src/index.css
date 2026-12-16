@@ -3546,5 +3546,5 @@ button.busc-ver-todos:hover{text-decoration:underline;}
 .info-tip{position:relative;display:inline-flex;}
 .info-tip-btn{width:16px;height:16px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text-3);font-size:10.5px;font-weight:700;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;}
 .info-tip-btn:hover,.info-tip-btn:focus-visible{color:var(--text-1);border-color:var(--text-3);}
-.info-tip-pop{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:var(--text-1);color:#fff;font-size:12px;font-weight:400;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:20;}
+.info-tip-pop{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:#1d2321;color:#fff;border:1px solid #3a403e;font-size:12px;font-weight:400;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:20;}
 .info-tip-pop a{color:#fff;text-decoration:underline;font-weight:600;}
